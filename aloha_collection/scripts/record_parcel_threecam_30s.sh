@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Interactive ALOHA 20-second dual-arm parcel barcode-finding recorder.
+# Interactive ALOHA 30-second dual-arm parcel barcode-finding recorder.
 # Uses ONLY 3 cameras: camera_high (overhead) + camera_wrist_left + camera_wrist_right.
 # Waist camera (camera_low) and GelSight tactile are DISABLED.
 #
 # Usage:
-#   bash /home/jodell/aloha_data/parcel_sorting/record_parcel_threecam_20s.sh <条数> [右夹爪下限]
+#   bash /home/jodell/aloha_data/parcel_sorting/record_parcel_threecam_30s.sh <条数> [右夹爪下限]
 #
 # Right gripper safe_min guide:
 #   - 拆下 GelSight 换回普通橡胶指垫后（推荐）: -0.5169
@@ -29,7 +29,7 @@ if pgrep -f '^python3 (robot_server|teleop_single_gel|record_episodes_single_gel
 fi
 
 free_bytes="$(df -B1 --output=avail "$dataset" | tail -1 | tr -d ' ')"
-required_bytes=$((2 * 1024 * 1024 * 1024 + count * 80 * 1024 * 1024))
+required_bytes=$((2 * 1024 * 1024 * 1024 + count * 110 * 1024 * 1024))
 if (( free_bytes < required_bytes )); then
     echo "磁盘空间不足以录制 $count 条。当前可用 $(numfmt --to=iec "$free_bytes")。" >&2
     exit 2
@@ -45,7 +45,7 @@ trap restore_permissions EXIT
 for ((i=1; i<=count; i++)); do
     before="$(find "$dataset" -maxdepth 1 -name 'episode_*.hdf5' -printf '%f\n' | sort -V | tail -1)"
     echo "================================================================="
-    echo "[快递找条码 三相机(顶视+双腕, 关腰部)] 第 $i/$count 条 | 单条 20 秒 (600 步 @ 30 Hz) | 右爪下限=$safe_min"
+    echo "[快递找条码 三相机(顶视+双腕, 关腰部)] 第 $i/$count 条 | 单条 30 秒 (900 步 @ 30 Hz) | 右爪下限=$safe_min"
     echo "================================================================="
     docker exec -it aloha_env_stable bash -lc \
         'source /opt/ros/humble/setup.bash && source /root/interbotix_ws/install/setup.bash && cd /root/interbotix_ws/src/aloha/scripts && PYTHONPATH="/app/aloha_data/tacaloha:/root/interbotix_ws/src/aloha:$PWD${PYTHONPATH:+:$PYTHONPATH}" python3 /app/aloha_data/parcel_sorting/record_episodes_parcel_rgb.py -t parcel_barcode_threecam_v1 -r aloha_stationary_threecam --no_sync_preview --skip_leader_torque_prompt --right_gripper_safe_min_joint "$1"' \

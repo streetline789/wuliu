@@ -20,11 +20,11 @@
    bash /home/jodell/aloha_data/parcel_sorting/start_bringup_parcel_threecam.sh
 
    # 终端 2（先试采 2 条检查 3 路画面和条码清晰度）
-   bash /home/jodell/aloha_data/parcel_sorting/record_parcel_threecam_20s.sh 2 -0.5169
+   bash /home/jodell/aloha_data/parcel_sorting/record_parcel_threecam_30s.sh 2 -0.5169
    ```
 3. **批量采集 40–50 条（先单件轮流，再补双件）**：
    - **第一批 30–40 条（单件轮流）**：每次桌面放 1 个快递件，两个样件每 3–5 条交替采；每次开录前在桌面中心 ±10 cm 内随机换位置、转角度、揉出不同软袋折痕；初始条码面按 **朝下 ~50% / 朝侧或褶皱遮挡 ~30% / 已朝上 ~20%** 分布。
-   - **操作节奏规范（20 秒内）**：
+   - **操作节奏规范（30 秒内，完成后可带自动裁尾）**：
      - 看到面单已朝上：直接轻推摆正展平，**不要多余翻面**；
      - 看到面单朝下/被遮挡：用一致的双臂协同套路抓起翻面展平；
      - 放稳亮出条码后，**松爪并把双臂收回到中立位定格 1–2 秒**（既提供清晰完成态视觉信号，又防止下一条开录触发 `1.25 rad` 启动预检拦截）；

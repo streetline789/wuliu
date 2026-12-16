@@ -1,8 +1,8 @@
 # Append this snippet under `tasks:` in
 # `/root/interbotix_ws/src/aloha/config/tasks_config.yaml` inside `aloha_env_stable`.
 
-  # Parcel sorting & barcode orientation demo (20s = 600 steps @ 30Hz, 3-cam: camera_high + dual wrists, NO camera_low)
+  # Parcel sorting & barcode orientation demo (30s = 900 steps @ 30Hz, 3-cam: camera_high + dual wrists, NO camera_low)
   parcel_barcode_threecam_v1:
     dataset_dir: "/app/aloha_data/parcel_barcode_threecam_v1"
-    episode_len: 600
+    episode_len: 900
     fps: 30

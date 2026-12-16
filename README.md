@@ -3,7 +3,7 @@
 面向中国邮政交叉带分拣机人工供件工位，解决散乱**异形、挤压快递小件**（褶皱软塑袋、压扁纸盒、不规则件）的双臂自动抓取与**翻转寻找条形码面**问题。
 
 - **当前选定技术路线**：自变量开源 VLA **`X-Square-Robot/wall-x` + `wall-oss-0.5` (`4.17B`)** + 外环条码解码硬闭环
-- **第一阶段（当前）**：在实验室 **ALOHA 双臂平台**（纯 3 相机：`camera_high` 顶视 + 左右腕 D405，**关闭腰部相机与 GelSight**）采集 20s 示教数据，在 **H100** 上微调并跑通真机 Demo
+- **第一阶段（当前）**：在实验室 **ALOHA 双臂平台**（纯 3 相机：`camera_high` 顶视 + 左右腕 D405，**关闭腰部相机与 GelSight**）采集 30s 示教数据，在 **H100** 上微调并跑通真机 Demo
 - **第二阶段（后续）**：更换**高速工业双臂 + 吸夹一体末端**，直接复用本仓库的 `wall-x` 训练、WebSocket 推理与扫码闭环管线
 
 > 详细执行路线与操作细节请见：[docs/NEXT_STEPS.md](docs/NEXT_STEPS.md)
@@ -17,10 +17,10 @@ wuliu/
 ├── README.md                                        # 项目总览与全套操作命令速查
 ├── docs/
 │   └── NEXT_STEPS.md                                # 接下来要做的 6 步完整工程路线图
-├── aloha_collection/                                # ALOHA 端：三相机 Bringup、20s 采数与双臂安全复位
+├── aloha_collection/                                # ALOHA 端：三相机 Bringup、30s 采数与双臂安全复位
 │   ├── scripts/
 │   │   ├── start_bringup_parcel_threecam.sh         # 启动 3 相机 Bringup（顶视 + 双腕，关闭腰部相机）
-│   │   ├── record_parcel_threecam_20s.sh            # 20 秒 (600步@30Hz) 三相机纯 RGB 批量采数脚本
+│   │   ├── record_parcel_threecam_30s.sh            # 30 秒 (900步@30Hz) 三相机纯 RGB 批量采数脚本
 │   │   ├── record_episodes_parcel_rgb.py            # 纯 RGB 采集核心（跳过 10s 等待、帧率审计、RGB->BGR 修正）
 │   │   ├── sleep_single_gel.sh                      # 主臂 + 从臂安全休眠复位入口（all / followers）
 │   │   ├── sleep_single_gel.py                      # 关节限位预检与安全回休眠位核心
@@ -31,7 +31,7 @@ wuliu/
 │   │       └── single_gel_gripper_safety.py         # 右夹爪下限保护与限速模块
 │   └── configs/
 │       ├── aloha_stationary_threecam.yaml           # 三相机硬件配置（camera_high + 左右腕 D405）
-│       ├── tasks_config_parcel.yaml                 # parcel_barcode_threecam_v1 任务定义（600步 @ 30Hz）
+│       ├── tasks_config_parcel.yaml                 # parcel_barcode_threecam_v1 任务定义（900步 @ 30Hz）
 │       └── capture_session_threecam.json            # 数据集会话元信息
 └── h100_wallx/                                      # H100 端：LeRobot v3 转换、WALL-OSS-0.5 微调与推理服务
     ├── configs/
@@ -54,14 +54,14 @@ wuliu/
 bash /home/jodell/aloha_data/parcel_sorting/start_bringup_parcel_threecam.sh
 ```
 
-### 2. 终端 2：启动 20 秒三相机批量采集（`10` 可改为任意条数）
+### 2. 终端 2：启动 30 秒三相机批量采集（`10` 可改为任意条数）
 - **已拆下 GelSight 换普通指垫（★ 推荐，解锁右爪全闭合方便抓软袋）**：
   ```bash
-  bash /home/jodell/aloha_data/parcel_sorting/record_parcel_threecam_20s.sh 10 -0.5169
+  bash /home/jodell/aloha_data/parcel_sorting/record_parcel_threecam_30s.sh 10 -0.5169
   ```
 - **若右爪仍装着 GelSight（保持 `-0.3129` 保护限位）**：
   ```bash
-  bash /home/jodell/aloha_data/parcel_sorting/record_parcel_threecam_20s.sh 10
+  bash /home/jodell/aloha_data/parcel_sorting/record_parcel_threecam_30s.sh 10
   ```
 - 数据保存目录：`/home/jodell/aloha_data/parcel_barcode_threecam_v1/episode_*.hdf5`（自动记录 `outcomes.csv`）。
 

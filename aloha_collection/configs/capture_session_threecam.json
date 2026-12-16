@@ -16,8 +16,8 @@
     "camera_wrist_left": "Intel RealSense D405 (427622271497)"
   },
   "raw_control_hz_target": 30,
-  "episode_len": 600,
-  "episode_duration_sec": 20.0,
+  "episode_len": 900,
+  "episode_duration_sec": 30.0,
   "state_action_dimensions": 14,
   "tactile_sensor_count": 0,
   "target_model": "X-Square-Robot/wall-oss-0.5 (LeRobot v3 @ 20Hz)",
