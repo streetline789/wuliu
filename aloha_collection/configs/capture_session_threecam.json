@@ -1,0 +1,25 @@
+{
+  "task": "parcel_barcode_threecam_v1",
+  "project": "jodell_irregular_parcel_sorting_walloss05",
+  "robot_config": "aloha_stationary_threecam",
+  "image_streams": [
+    "camera_high",
+    "camera_wrist_right",
+    "camera_wrist_left"
+  ],
+  "disabled_cameras": [
+    "camera_low (D435F waist camera disabled)"
+  ],
+  "camera_models": {
+    "camera_high": "Intel RealSense D405 (427622272971, overhead)",
+    "camera_wrist_right": "Intel RealSense D405 (427622270353)",
+    "camera_wrist_left": "Intel RealSense D405 (427622271497)"
+  },
+  "raw_control_hz_target": 30,
+  "episode_len": 600,
+  "episode_duration_sec": 20.0,
+  "state_action_dimensions": 14,
+  "tactile_sensor_count": 0,
+  "target_model": "X-Square-Robot/wall-oss-0.5 (LeRobot v3 @ 20Hz)",
+  "outcome_labels_file": "outcomes.csv"
+}

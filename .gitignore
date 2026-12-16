@@ -1,0 +1,39 @@
+# Python / Virtualenvs
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Large Datasets, Media & Model Checkpoints
+*.hdf5
+*.h5
+*.parquet
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.onnx
+*.whl
+*.mp4
+*.avi
+*.mkv
+*.rar
+*.zip
+*.tar.gz
+data/
+models/
+checkpoints/
+wheels/
+logs/
+_cam_preview/
+_recording_diagnostics/
+
+# Secrets & OS junk
+.env
+*.pem
+*.key
+.DS_Store
+Thumbs.db

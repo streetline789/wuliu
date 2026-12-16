@@ -1,0 +1,71 @@
+﻿robot:
+  name: aloha_stationary
+  leader_arms:
+  - name: leader_left
+    model: aloha_wx250s
+    orientation: left
+    transform:
+    - -0.5
+    - 0.25
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+  - name: leader_right
+    model: aloha_wx250s
+    orientation: right
+    transform:
+    - -0.5
+    - -0.25
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+  follower_arms:
+  - name: follower_left
+    model: aloha_vx300s
+    orientation: left
+    transform:
+    - 0.5
+    - 0.25
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+  - name: follower_right
+    model: aloha_vx300s
+    orientation: right
+    transform:
+    - 0.5
+    - -0.25
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+  cameras:
+    common_parameters:
+      enable_color: true
+      rgb_camera:
+        enable_auto_exposure: false
+      depth_module:
+        depth_profile: 640,480,30
+        color_profile: 640,480,30
+        enable_auto_exposure: false
+        exposure: 30000
+      enable_depth: false
+      enable_infra: false
+      enable_infra1: false
+      enable_infra2: false
+      color_image_topic_name: '{}/camera/color/image_rect_raw'
+    camera_instances:
+    - name: camera_high
+      serial_no: '427622272971'
+    - name: camera_wrist_right
+      serial_no: '427622270353'
+    - name: camera_wrist_left
+      serial_no: '427622271497'
+  base: false
