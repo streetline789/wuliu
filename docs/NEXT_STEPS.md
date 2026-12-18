@@ -3,7 +3,9 @@
 当前已完成：
 - ✅ H100 隔离环境（`torch 2.10+cu128` + `flash_attn 2.8.3` + `wall-x 1.1.0` + `lerobot 0.4.4`）
 - ✅ `wall-oss-0.5`（`8.33 GB`）权重下载校验 + `Qwen2.5-VL-3B-Instruct` 处理器补齐 + H100 GPU 推理实测通过（`7.99 GiB` / `198.6 ms`）
-- ✅ ALOHA 三相机（`camera_high` 顶视 + 双腕 D405，关闭腰部相机与 GelSight）20 秒采数与安全复位脚本配置完成
+- ✅ ALOHA 三相机采集与清洗完成：**77 条高质量轨迹**（`episode_0.hdf5 .. episode_76.hdf5`，100% 右爪统一放件，已裁除尾部静止帧并转换为 20 Hz LeRobot v3 共 `21,429` 帧）
+- ✅ H100 FSDP2 低内存 BF16 检查点保存补丁（修复 LXD `80 GiB` CPU 内存上限）+ 6-DoF LeRobot 在线推理补丁验证通过，全量微调（`4.17B` 参数）正在后台运行
+- ✅ ALOHA 双从臂自主分拣客户端（`deploy_parcel_walloss05.py` + `run_deploy_parcel.sh`，免密 SSH 隧道 + `--dry-run` 预检 + 多件循环）已就绪
 
 以下是按执行顺序排列的 **6 个阶段行动清单**：
 
@@ -88,12 +90,12 @@
 
 ---
 
-## Step 4：开发 ALOHA 真机 WebSocket 推理客户端 + 外环条码硬闭环
+## Step 4：ALOHA 真机 WebSocket 推理客户端（已完成，可直接运行）
 
-1. **ALOHA 真机控制客户端（待编写）**：
-   - 订阅 `/camera_high`、`/camera_wrist_left`、`/camera_wrist_right` 和双从臂 `joint_states`（14-DoF）；
-   - 将图像 + 当前 14 维状态打包发往 H100 WebSocket 服务（`ws://192.168.1.48:32195`），接收 `32×26` 动作块，截断取前 14 维并还原为绝对关节目标（6 轴相对增量叠加当前状态 + 绝对夹爪）；
-   - 加入**安全护栏**：单步关节限速（slew-rate cap）、工作空间硬限位、急停随时接管。
+1. **ALOHA 真机控制客户端（`aloha_collection/scripts/deploy_parcel_walloss05.py` & `run_deploy_parcel.sh`）**：
+   - 仅控制双从臂 `follower_left` / `follower_right`（完全不触碰主臂），读取三路 `rgb8` 相机并修正 `RGB->BGR` 编码后经免密 SSH 隧道（`172.17.0.1:32195 -> H100:32195`）请求 `32×26` 动作块；
+   - 精确还原 14 维绝对目标（6 轴相对关节增量叠加查询时刻 `qpos` + `[0, 1]` 归一化绝对夹爪），内置跨块线性平滑、逐关节步进限速、关节硬限位与右爪下限（`-0.5169`）保护；
+   - 支持 `--dry-run` 零电机指令闭环预检、`--speed-scale` 动态倍速（夹爪开合时自动回落 `1.0x`）与按回车连续换件分拣。
 2. **接入极简外环扫码硬闭环（防“假翻放行”）**：
    - 在顶视（或外接工业扫码枪）挂载轻量条码解码器（`zxing-cpp` / 扫码枪串口回调）；
    - 解码成功读出快递单号 → 立即判定“条码已亮出”，触发停止翻面与放件动作；若超时未扫出 → 自动继续由 `WALL-OSS-0.5` 翻面重试，超过最大重试次数则标记异常件。

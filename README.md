@@ -25,6 +25,8 @@ wuliu/
 │   │   ├── sleep_single_gel.sh                      # 主臂 + 从臂安全休眠复位入口（all / followers）
 │   │   ├── sleep_single_gel.py                      # 关节限位预检与安全回休眠位核心
 │   │   ├── capture_4cams_preview.sh                 # 离线抓拍多路相机视角预览脚本
+│   │   ├── deploy_parcel_walloss05.py               # 双从臂自主分拣 WebSocket 部署客户端（支持 --dry-run / --speed-scale）
+│   │   ├── run_deploy_parcel.sh                     # 自动建立 H100 免密 SSH 隧道并启动真机部署
 │   │   └── lib/
 │   │       ├── leader_start_sanity.py               # 启动前四臂姿态偏差预检门限（1.25 rad）
 │   │       ├── leader_exit_torque.py                # 采集结束主臂力矩释放辅助
@@ -35,12 +37,14 @@ wuliu/
 │       └── capture_session_threecam.json            # 数据集会话元信息
 └── h100_wallx/                                      # H100 端：LeRobot v3 转换、WALL-OSS-0.5 微调与推理服务
     ├── configs/
-    │   └── aloha_parcel_walloss05.yml               # ALOHA 14-DoF 相对关节增量 + action_padding(12)->26 维微调配置
+    │   └── aloha_parcel_walloss05.yml               # ALOHA 14-DoF 全量微调 (4.17B) 配置（每 1000 步保存 BF16 检查点）
+    ├── patches/
+    │   └── wallx_aloha_fsdp_and_serving.patch       # FSDP2 低内存 BF16 保存 + 6-DoF LeRobot 在线推理适配补丁
     └── scripts/
-        ├── aloha_hdf5_to_lerobot_v3.py              # ALOHA HDF5 (30Hz) -> LeRobot v3 (20Hz) 转换脚本
+        ├── aloha_hdf5_to_lerobot_v3.py              # ALOHA HDF5 (30Hz) -> LeRobot v3 (20Hz, 自动裁尾) 转换脚本
         ├── smoke_test_walloss05.py                  # H100 推理冒烟测试与显存/延迟基准脚本
-        ├── run_aloha_train.sh                       # 单卡 H100 FSDP 微调启动脚本
-        └── run_aloha_serve.sh                       # WebSocket 推理服务启动脚本（端口 32195）
+        ├── run_aloha_train.sh                       # 单卡 H100 FSDP2 全量微调启动脚本
+        └── run_aloha_serve.sh                       # WebSocket 推理服务启动脚本（端口 32195，支持 --stop-training）
 ```
 
 ---
@@ -86,7 +90,38 @@ ls /home/jodell/aloha_data/parcel_barcode_threecam_v1/episode_*.hdf5 2>/dev/null
 
 ---
 
-## 三、H100 端 `WALL-OSS-0.5` 部署与实测基准（已完成）
+## 三、H100 推理服务 + ALOHA 双臂真机一键部署命令
+
+### 1. H100 终端：启动 `WALL-OSS-0.5` WebSocket 推理服务（端口 `32195`）
+```bash
+# 自动加载最新已完成保存的检查点（如 0_999 或 1_1999）
+# 若后台训练仍在占用显存且希望立即用最新已保存检查点部署，加上 --stop-training
+bash /home/jodell/wallx-parcel-sorting/scripts/run_aloha_serve.sh --stop-training
+```
+
+### 2. ALOHA 终端 1：确保三相机 Bringup 已启动
+```bash
+bash /home/jodell/aloha_data/parcel_sorting/start_bringup_parcel_threecam.sh
+```
+
+### 3. ALOHA 终端 2：先做零动作预检（`--dry-run`，不发任何电机指令）
+```bash
+# 自动建立 ALOHA -> H100 (192.168.1.48:10022) 免密隧道，抓取 1 帧三相机+关节反馈测试 H100 推理闭环
+bash /home/jodell/aloha_data/parcel_sorting/run_deploy_parcel.sh --dry-run
+```
+
+### 4. ALOHA 终端 2：启动连续多件自动分拣部署
+```bash
+# 标准 1.0x 速度（按回车逐件启动，单件完成后自动回起点等待换新件，Ctrl+C 随时安全暂停）
+bash /home/jodell/aloha_data/parcel_sorting/run_deploy_parcel.sh
+
+# 提速测试（例如 1.25x，夹爪开合瞬间自动降回 1.0x 保证抓取稳固）
+bash /home/jodell/aloha_data/parcel_sorting/run_deploy_parcel.sh --speed-scale 1.25
+```
+
+---
+
+## 四、H100 端 `WALL-OSS-0.5` 部署与实测基准（已完成）
 
 已在 H100（`/home/jodell/wallx-parcel-sorting/`）完成隔离环境、权重下载（`SHA256` 校验通过）与 GPU 推理冒烟测试：
 
@@ -100,7 +135,7 @@ ls /home/jodell/aloha_data/parcel_barcode_threecam_v1/episode_*.hdf5 2>/dev/null
 
 ---
 
-## 四、项目核心验收指标参考
+## 五、项目核心验收指标参考
 
 | 验收项 | 目标指标 |
 | :--- | :--- |

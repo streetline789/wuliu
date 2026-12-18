@@ -55,7 +55,7 @@ hyperparams:
   scheduler:
     scheduler_type: cosine
     num_warmup_steps: 200
-    num_training_steps: 6000
+    num_training_steps: 4000
     min_lr: 2.0e-6
 
 distributed:
@@ -92,8 +92,8 @@ logging:
   log_entity: ""
   use_wandb: false
   log_interval: 10
-  save_interval: 2000
-  val_interval: 2000
+  save_interval: 1000
+  val_interval: 1000
   epoch_save_interval: 100000
 
 checkpoint:
