@@ -184,3 +184,82 @@
          start_idx = 0
          for key, dof_size in dof_config.items():
              if key in mask_keys:
+--- wall_x/_vendor/harrix/serving/_wallx_infer/model_wrapper.py.bak-orig	2026-12-18 02:55:14.647776396 +0000
++++ wall_x/_vendor/harrix/serving/_wallx_infer/model_wrapper.py	2026-12-18 02:55:14.668654197 +0000
+@@ -541,7 +541,7 @@
+ 
+         return image_inputs
+ 
+-    def infer_flow_action(self, observation, instruction):
++    def infer_flow_action(self, observation, instruction, rtc_cfg=None):
+         self.logger.info("generating flow action")
+         self.logger.info(f"flow action instruction: {instruction}")
+ 
+@@ -581,13 +581,17 @@
+                 self.logger.warning("CUDA mem_get_info failed: %s", e)
+ 
+         with ScopeTimer("generate_flow_action"):
+-            model_output = self.model.generate_flow_action(
+-                action_horizon=self.config.action_horizon,
+-                action_dim=self.config.action_dim,
+-                num_inference_timesteps=self.config.num_inference_timesteps,
+-                padding_action=padding_action,
+-                **model_input,
+-            )
++            self.model._active_rtc_cfg = rtc_cfg
++            try:
++                model_output = self.model.generate_flow_action(
++                    action_horizon=self.config.action_horizon,
++                    action_dim=self.config.action_dim,
++                    num_inference_timesteps=self.config.num_inference_timesteps,
++                    padding_action=padding_action,
++                    **model_input,
++                )
++            finally:
++                self.model._active_rtc_cfg = None
+ 
+         self.logger.info("flow action generation done")
+ 
+--- wall_x/_vendor/harrix/serving/policy/wall_x_policy.py.bak-orig	2026-12-18 02:55:14.649333830 +0000
++++ wall_x/_vendor/harrix/serving/policy/wall_x_policy.py	2026-12-18 02:55:53.100521846 +0000
+@@ -160,14 +160,14 @@
+         )
+ 
+     def _run_action_infer(
+-        self, observation: Dict, instruction: str, mode: str
++        self, observation: Dict, instruction: str, mode: str, rtc_cfg: Dict | None = None
+     ) -> Dict[str, Any]:
+         """Run model_wrapper action inference by mode; returns model_output with robot_state_action_data.
+ 
+         Supports flow | ar | flow_with_subtask. VQA can be added here later (different return format).
+         """
+         if mode == INFER_MODE_FLOW:
+-            return self.model_wrapper.infer_flow_action(observation, instruction)
++            return self.model_wrapper.infer_flow_action(observation, instruction, rtc_cfg=rtc_cfg)
+         if mode == INFER_MODE_AR:
+             return self.model_wrapper.infer_ar_action(observation, instruction)
+         if mode == INFER_MODE_FLOW_WITH_SUBTASK:
+@@ -220,8 +220,9 @@
+             observation = self.robot_preprocessor.get_observation(state, views)
+ 
+         mode = obs.get("infer_mode", self.default_infer_mode)
++        rtc_cfg = obs.get("rtc")
+         with ScopeTimer(f"infer_{mode}"):
+-            model_output = self._run_action_infer(observation, instruction, mode)
++            model_output = self._run_action_infer(observation, instruction, mode, rtc_cfg=rtc_cfg)
+ 
+         self._apply_smoothing(model_output)
+         if (
+--- wall_x/model/qact/qwen2_5/modeling_qwen2_5_vl_act.py.bak-orig	2026-12-18 02:55:14.646776357 +0000
++++ wall_x/model/qact/qwen2_5/modeling_qwen2_5_vl_act.py	2026-12-18 02:55:14.668196854 +0000
+@@ -1851,6 +1851,10 @@
+             action_trajectory: list of action tensors
+             attention_maps: attention maps or None
+         """
++        rtc_cfg = getattr(self, "_active_rtc_cfg", None)
++        if rtc_cfg is not None:
++            from wall_x._vendor.harrix.serving._wallx_infer.rtc_sampler import execute_flow_action_rtc
++            return execute_flow_action_rtc(self, ctx, rtc_cfg)
+         return self._generate_flow_action_vanilla(ctx)
+ 
+     def _prepare_flow_action_inputs(

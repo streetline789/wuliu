@@ -42,6 +42,7 @@ wuliu/
     │   └── wallx_aloha_fsdp_and_serving.patch       # FSDP2 低内存 BF16 保存 + 6-DoF LeRobot 在线推理适配补丁
     └── scripts/
         ├── aloha_hdf5_to_lerobot_v3.py              # ALOHA HDF5 (30Hz) -> LeRobot v3 (20Hz, 自动裁尾) 转换脚本
+        ├── rtc_sampler.py                           # H100 训练无关 RTC 软掩码流匹配前缀引导重绘器 (OT + VJP)
         ├── smoke_test_walloss05.py                  # H100 推理冒烟测试与显存/延迟基准脚本
         ├── run_aloha_train.sh                       # 单卡 H100 FSDP2 全量微调启动脚本
         └── run_aloha_serve.sh                       # WebSocket 推理服务启动脚本（端口 32195，支持 --stop-training）
@@ -104,19 +105,23 @@ bash /home/jodell/wallx-parcel-sorting/scripts/run_aloha_serve.sh --stop-trainin
 bash /home/jodell/aloha_data/parcel_sorting/start_bringup_parcel_threecam.sh
 ```
 
-### 3. ALOHA 终端 2：先做零动作预检（`--dry-run`，不发任何电机指令）
+### 3. ALOHA 终端 2：先做零动作预检（`--dry-run --rtc`，不发任何电机指令）
 ```bash
-# 自动建立 ALOHA -> H100 (192.168.1.48:10022) 免密隧道，抓取 1 帧三相机+关节反馈测试 H100 推理闭环
-bash /home/jodell/aloha_data/parcel_sorting/run_deploy_parcel.sh --dry-run
+# 同时验证同步首块推理 + 异步 RTC 前缀钉死精度，不给电机上力矩
+bash /home/jodell/aloha_data/parcel_sorting/run_deploy_parcel.sh --dry-run --rtc
 ```
 
-### 4. ALOHA 终端 2：启动连续多件自动分拣部署
+### 4. ALOHA 终端 2：两步走真机部署（同步初检 -> 异步 RTC 丝滑分拣）
 ```bash
-# 标准 1.0x 速度（按回车逐件启动，单件完成后自动回起点等待换新件，Ctrl+C 随时安全暂停）
+# 第一步（同步初检 1~2 件）：确认抓取、翻面、悬停亮码与右爪放件方向无误
 bash /home/jodell/aloha_data/parcel_sorting/run_deploy_parcel.sh
 
-# 提速测试（例如 1.25x，夹爪开合瞬间自动降回 1.0x 保证抓取稳固）
-bash /home/jodell/aloha_data/parcel_sorting/run_deploy_parcel.sh --speed-scale 1.25
+# 第二步（★ 主力推荐：开启 --rtc 异步双线程零停顿流式执行）
+# 后台线程提前预取下一块 + H100 端软掩码流引导重绘（左右夹爪不掩码瞬时响应），消除块间卡顿
+bash /home/jodell/aloha_data/parcel_sorting/run_deploy_parcel.sh --rtc
+
+# 异步 RTC + 1.25x 提速冲刺（若追求最低延迟也可叠加 --rtc-fast 纯条件 OT 模式）：
+bash /home/jodell/aloha_data/parcel_sorting/run_deploy_parcel.sh --rtc --speed-scale 1.25
 ```
 
 ---
