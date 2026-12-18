@@ -94,7 +94,7 @@ logging:
   log_interval: 10
   save_interval: 1000
   val_interval: 1000
-  epoch_save_interval: 100000
+  epoch_save_interval: 1
 
 checkpoint:
   save_path: /home/jodell/wallx-parcel-sorting/checkpoints/aloha_parcel_walloss05_fullft_v1

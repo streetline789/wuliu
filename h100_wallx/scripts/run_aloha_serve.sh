@@ -21,7 +21,7 @@ done
 
 find_latest_ckpt() {
     for d in "$CKPT_BASE"/*/; do
-        [[ -f "${d}model.safetensors" ]] && echo "${d%/}"
+        if [[ -f "${d}model.safetensors" ]]; then echo "${d%/}"; fi
     done | awk -F/ '{
         split($NF, a, "_");
         step = (length(a) >= 2 ? a[2] : -1);
