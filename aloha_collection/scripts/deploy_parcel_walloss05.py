@@ -421,8 +421,10 @@ def main() -> int:
     parser.add_argument("--rtc", action="store_true", help="Enable asynchronous dual-thread RTC guided execution")
     parser.add_argument("--rtc-delay", type=int, default=None, help="Fixed RTC delay d in steps (default: auto from RTT)")
     parser.add_argument("--rtc-beta", type=float, default=3.0, help="RTC PiGDM guidance cap beta (default: 3.0)")
-    parser.add_argument("--rtc-fast", action="store_true", help="Use zero-overhead conditional OT RTC (skip autograd VJP)")
+    parser.add_argument("--rtc-vjp", action="store_true", help="Enable full autograd VJP suffix coupling (~480ms vs ~240ms Fast-OT)")
+    parser.add_argument("--rtc-fast", action="store_true", default=True, help="Default: fast conditional OT RTC (~240ms)")
     args = parser.parse_args()
+    use_rtc_fast = not args.rtc_vjp
 
     exec_horizon = args.exec_horizon if args.exec_horizon is not None else (18 if args.rtc else 16)
     if not (0.3 <= args.speed_scale <= 1.8):
@@ -466,7 +468,7 @@ def main() -> int:
             raise RuntimeError(f"从臂关节反馈异常: shape={qpos_now.shape}, qpos={qpos_now}")
 
         mode_label = (
-            f"异步 RTC ({'Fast-OT' if args.rtc_fast else 'OT+VJP'}, s={exec_horizon})"
+            f"异步 RTC ({'Fast-OT' if use_rtc_fast else 'OT+VJP'}, s={exec_horizon})"
             if args.rtc
             else f"同步分块 (s={exec_horizon})"
         )
@@ -489,7 +491,7 @@ def main() -> int:
                     "delay": d_test,
                     "exec_horizon": exec_horizon,
                     "beta": args.rtc_beta,
-                    "mode": "fast" if args.rtc_fast else "vjp",
+                    "mode": "fast" if use_rtc_fast else "vjp",
                 }
                 raw_rtc, rtc_ms = query_walloss_chunk(
                     ws, qpos_now, obs["images"], args.instruction, args.jpeg_quality, rtc_cfg=rtc_test_cfg
@@ -718,7 +720,7 @@ def main() -> int:
                                     "delay": delay_steps,
                                     "exec_horizon": exec_horizon,
                                     "beta": args.rtc_beta,
-                                    "mode": "fast" if args.rtc_fast else "vjp",
+                                    "mode": "fast" if use_rtc_fast else "vjp",
                                 }
                                 if rtc_worker.submit(
                                     AsyncRTCRequest(
