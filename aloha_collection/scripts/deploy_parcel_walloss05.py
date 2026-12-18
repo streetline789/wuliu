@@ -439,9 +439,7 @@ def main() -> int:
     robot_cfg = dict(raw_cfg.get("robot", raw_cfg))
     robot_cfg["leader_arms"] = []  # Never touch leader arms during autonomous deployment
 
-    node = get_interbotix_global_node()
-    if node is None:
-        node = create_interbotix_global_node("aloha")
+    node = create_interbotix_global_node("aloha")
 
     env = None
     ws = None
