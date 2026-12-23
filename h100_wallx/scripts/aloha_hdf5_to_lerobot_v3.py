@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
 """Convert ALOHA 14-DoF dual-arm HDF5 episodes into a Wall-X compatible LeRobot v3 dataset.
 
-Supports automatic trailing-idle trimming (`--trim-tail`) so long post-task waiting at
-neutral pose does not teach the VLA policy to stall at the start pose.
+Tail-only trimming rules (calibrated to v2 84-episode speed distribution):
+- NEVER trims start frames (always starts at frame 0).
+- NEVER drops middle frames (e.g. mid-task ~1s barcode hover is 100% preserved).
+- Floors `last_active` at `t_release` (parcel placement gripper opening) so trimming
+  can never cut before task completion.
+- Computes 3-frame (0.10s @ 30Hz) net signed velocity `(q[t+3] - q[t]) / 3.0` to reject
+  isolated 1-4 tick Dynamixel encoder/USB twitches while stationary, detects arm return-stop
+  via `arm_l2_thresh=0.0090 rad/step` OR `arm_linf_thresh=0.0050 rad/step` OR
+  `grip_thresh=0.012`, and keeps `tail_pad_sec=0.9s` (within 0.8-1.0s) after stop.
 """
 
 from __future__ import annotations
@@ -27,6 +34,7 @@ CAM_CANDIDATES = {
 }
 
 ARM_COLS = [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12]
+GRIP_COLS = [6, 13]
 
 
 def natural_key(path: str):
@@ -57,24 +65,64 @@ def decode_frame(ds, compress_len_row, idx: int) -> np.ndarray:
     return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
 
 
-def compute_trimmed_end(qpos: np.ndarray, src_fps: float, pad_sec: float = 0.8, min_sec: float = 4.0) -> int:
-    """Find last active motion step and keep `pad_sec` of clean rest settling."""
+def compute_trimmed_end_v2(
+    qpos: np.ndarray,
+    action: np.ndarray,
+    src_fps: float,
+    pad_sec: float = 0.9,
+    min_sec: float = 4.0,
+    arm_l2_thresh: float = 0.0090,
+    arm_linf_thresh: float = 0.0050,
+    grip_thresh: float = 0.012,
+) -> tuple[int, dict]:
+    """Find post-release arm-return stop frame using 3-frame net signed velocity and keep `pad_sec` (0.9s) tail."""
     n = len(qpos)
-    spd = np.linalg.norm(np.diff(qpos[:, ARM_COLS], axis=0), axis=1)
-    grip_spd = np.abs(np.diff(qpos[:, [6, 13]], axis=0)).max(axis=1)
-    active = np.where((spd > 0.006) | (grip_spd > 0.015))[0]
-    if len(active) == 0:
-        return n
-    last_active = int(active[-1]) + 1
-    keep = min(n, max(int(round(min_sec * src_fps)), last_active + int(round(pad_sec * src_fps))))
-    return keep
+    q64 = qpos.astype(np.float64)
+    a64 = action.astype(np.float64)
+
+    # 3-frame (0.10s @ 30Hz) net signed velocity cancels isolated 1-4 tick servo bounce-back spikes
+    dq3 = (q64[3:, ARM_COLS] - q64[:-3, ARM_COLS]) / 3.0
+    l2_3 = np.linalg.norm(dq3, axis=1)
+    linf_3 = np.max(np.abs(dq3), axis=1)
+
+    gq3 = np.max(np.abs(q64[3:, GRIP_COLS] - q64[:-3, GRIP_COLS]) / 3.0, axis=1)
+    ga3 = np.max(np.abs(a64[3:, GRIP_COLS] - a64[:-3, GRIP_COLS]) / 3.0, axis=1)
+    grip_3 = np.maximum(gq3, ga3)
+
+    # Identify parcel placement release frame (after right gripper closed <0.35, re-opens >0.65)
+    rg = a64[:, 13]
+    closed = np.where(rg < 0.35)[0]
+    t_closed_last = int(closed[-1]) if len(closed) > 0 else 0
+    reopen = np.where((np.arange(n) > t_closed_last) & (rg > 0.65))[0]
+    t_release = int(reopen[0]) if len(reopen) > 0 else t_closed_last
+
+    active = np.where(
+        (l2_3 > arm_l2_thresh) | (linf_3 > arm_linf_thresh) | (grip_3 > grip_thresh)
+    )[0]
+    last_active = int(active[-1]) + 3 if len(active) > 0 else t_release
+    # Safety guarantee: never trim at or before parcel release (preserves start + mid-task 1s hover + placement)!
+    last_active = min(n - 1, max(t_release, last_active))
+
+    pad_frames = int(round(pad_sec * src_fps))
+    min_frames = int(round(min_sec * src_fps))
+    keep = min(n, max(min_frames, last_active + pad_frames))
+
+    rem_drift = float(np.max(np.abs(q64[keep - 1 :, ARM_COLS] - q64[-1, ARM_COLS]))) if keep <= n else 0.0
+    info = {
+        "t_release": t_release,
+        "t_stop": last_active,
+        "kept_tail_sec": (keep - 1 - last_active) / src_fps,
+        "trimmed_off_frames": n - keep,
+        "rem_drift_rad": rem_drift,
+    }
+    return keep, info
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input-dir", required=True, help="Directory containing episode_*.hdf5")
     parser.add_argument("--output-dir", required=True, help="Output LeRobot v3 dataset directory")
-    parser.add_argument("--repo-id", default="jodell/aloha_parcel_sorting_threecam_v1")
+    parser.add_argument("--repo-id", default="jodell/aloha_parcel_sorting_threecam_v2")
     parser.add_argument(
         "--task",
         default="inspect the parcel, flip it if the barcode is facing down, hold it up briefly, and place it into the target zone",
@@ -83,7 +131,10 @@ def main() -> None:
     parser.add_argument("--src-fps", type=float, default=30.0, help="Source ALOHA recording FPS")
     parser.add_argument("--trim-tail", action="store_true", default=True, help="Trim trailing idle frames at neutral")
     parser.add_argument("--no-trim-tail", dest="trim_tail", action="store_false")
-    parser.add_argument("--tail-pad-sec", type=float, default=0.8, help="Settling seconds kept after last active motion")
+    parser.add_argument("--tail-pad-sec", type=float, default=0.9, help="Settling seconds kept after arm stops (0.8-1.0s)")
+    parser.add_argument("--arm-l2-thresh", type=float, default=0.0090, help="3-frame net 12-joint L2 speed threshold (rad/step @ 30Hz)")
+    parser.add_argument("--arm-linf-thresh", type=float, default=0.0050, help="3-frame net single-joint max delta threshold (rad/step @ 30Hz)")
+    parser.add_argument("--dry-run", action="store_true", help="Only print per-episode trim audit table without encoding videos")
     parser.add_argument("--max-episodes", type=int, default=None)
     args = parser.parse_args()
 
@@ -92,6 +143,56 @@ def main() -> None:
         files = files[: args.max_episodes]
     if not files:
         raise FileNotFoundError(f"No episode_*.hdf5 found in {args.input_dir}")
+
+    if args.dry_run:
+        print(f"=== DRY-RUN TRIM AUDIT ({len(files)} episodes, pad={args.tail_pad_sec}s, net3f_l2>{args.arm_l2_thresh}, net3f_linf>{args.arm_linf_thresh}) ===")
+        s_src, s_keep, s_dst = 0, 0, 0
+        val_set = {13, 26, 37, 48, 58, 67, 75, 83}
+        train_dst, val_dst = 0, 0
+        cat_stats = {1: [], 2: [], 3: [], 4: []}
+        for ep_idx, path in enumerate(files):
+            ep_num = int(re.search(r"episode_(\d+)\.hdf5$", os.path.basename(path)).group(1))
+            cat_id = 1 if ep_num <= 26 else (2 if ep_num <= 48 else (3 if ep_num <= 67 else 4))
+            with h5py.File(path, "r") as f:
+                qpos = f["observations/qpos"][:].astype(np.float32)
+                action = f["action"][:].astype(np.float32)
+            n_full = min(len(qpos), len(action))
+            n_keep, info = compute_trimmed_end_v2(
+                qpos[:n_full], action[:n_full], args.src_fps, args.tail_pad_sec,
+                arm_l2_thresh=args.arm_l2_thresh, arm_linf_thresh=args.arm_linf_thresh,
+            ) if args.trim_tail else (n_full, {"t_release": 0, "t_stop": n_full, "kept_tail_sec": 0.0, "trimmed_off_frames": 0, "rem_drift_rad": 0.0})
+            duration = (n_keep - 1) / args.src_fps
+            n_dst = max(2, int(round(duration * args.fps)) + 1) if args.src_fps > args.fps else n_keep
+            s_src += n_full
+            s_keep += n_keep
+            s_dst += n_dst
+            cat_stats[cat_id].append((ep_num, n_full, n_keep, n_dst, duration))
+            split_tag = "VAL  " if ep_num in val_set else "TRAIN"
+            if ep_num in val_set:
+                val_dst += n_dst
+            else:
+                train_dst += n_dst
+            print(
+                f"Ep{ep_num:02d} [C{cat_id}|{split_tag}]: src={n_full:3d} ({n_full/args.src_fps:5.2f}s) -> "
+                f"rel={info['t_release']:3d} ({info['t_release']/args.src_fps:4.2f}s), "
+                f"stop={info['t_stop']:3d} ({info['t_stop']/args.src_fps:5.2f}s) -> "
+                f"keep_30Hz=0..{n_keep-1:3d} ({n_keep:3d}f, {n_keep/args.src_fps:5.2f}s, cut={info['trimmed_off_frames']:3d}f, "
+                f"post_stop={info['kept_tail_sec']:.2f}s, drift={info['rem_drift_rad']:.4f}rad) -> 20Hz={n_dst:3d}f"
+            )
+        print(f"=== SUMMARY: episodes={len(files)} | src_30Hz={s_src} -> kept_30Hz={s_keep} (cut {s_src-s_keep} idle tail frames, 0 start/mid frames cut) -> 20Hz_total={s_dst} (76_train={train_dst}, 8_val={val_dst}) ===")
+        for cid, items in cat_stats.items():
+            durs = [x[4] for x in items]
+            dsts = [x[3] for x in items]
+            print(f"  Cat{cid} (N={len(items)}): trimmed_duration p50={np.median(durs):.2f}s (min={min(durs):.2f}s, max={max(durs):.2f}s) | 20Hz frames sum={sum(dsts)} (p50={np.median(dsts):.1f})")
+        # Exact wall-x FSDP 1-GPU batch math:
+        # DataLoader(batch_size=4, drop_last=True) -> total_batches = train_dst // 4
+        # FSDPTrainer.train_loop: stop_step = total_batches - (total_batches % grad_accum=4) -> optimizer_steps = total_batches // 4 = train_dst // 16
+        batches = train_dst // 4
+        steps_per_epoch = batches // 4
+        print(f"=== EPOCH STEP MATH (76 train episodes): train_20Hz_frames={train_dst} -> micro_batches(bs=4,drop_last)={batches} -> optimizer_steps_per_epoch(grad_accum=4)={steps_per_epoch} (== {train_dst}//16 = {train_dst//16}) ===")
+        for ep_cnt in [12, 15, 16, 20]:
+            print(f"  {ep_cnt:2d} epochs -> num_training_steps = {ep_cnt * steps_per_epoch}")
+        return
 
     with h5py.File(files[0], "r") as f0:
         cam_map = resolve_cam_keys(f0)
@@ -103,7 +204,10 @@ def main() -> None:
             sample = decode_frame(f0[f"observations/images/{src}"], clen0[c_idx] if c_idx is not None else None, 0)
             shapes[dst] = sample.shape
 
-    print(f"Found {len(files)} episodes. Camera map: {cam_map}, shapes: {shapes}, trim_tail={args.trim_tail}")
+    print(
+        f"Found {len(files)} episodes. Camera map: {cam_map}, shapes: {shapes}, "
+        f"trim_tail={args.trim_tail} (pad={args.tail_pad_sec}s, net3f_l2>{args.arm_l2_thresh}, net3f_linf>{args.arm_linf_thresh})"
+    )
 
     joint_names = [
         "left_j0", "left_j1", "left_j2", "left_j3", "left_j4", "left_j5", "left_gripper",
@@ -142,7 +246,18 @@ def main() -> None:
             qpos = f["observations/qpos"][:].astype(np.float32)
             action = f["action"][:].astype(np.float32)
             n_full = min(len(qpos), len(action))
-            n_keep = compute_trimmed_end(qpos[:n_full], args.src_fps, args.tail_pad_sec) if args.trim_tail else n_full
+            if args.trim_tail:
+                n_keep, info = compute_trimmed_end_v2(
+                    qpos[:n_full],
+                    action[:n_full],
+                    args.src_fps,
+                    args.tail_pad_sec,
+                    arm_l2_thresh=args.arm_l2_thresh,
+                    arm_linf_thresh=args.arm_linf_thresh,
+                )
+            else:
+                n_keep = n_full
+                info = {"t_release": 0, "t_stop": n_full, "kept_tail_sec": 0.0, "trimmed_off_frames": 0, "rem_drift_rad": 0.0}
 
             total_src_frames += n_full
             total_trimmed_src += n_keep
@@ -173,8 +288,13 @@ def main() -> None:
                     frame[f"observation.images.{dst}"] = decode_frame(ds, cam_clen[dst], int(i))
                 dataset.add_frame(frame)
             dataset.save_episode()
-        if (ep_idx + 1) % 10 == 0 or (ep_idx + 1) == len(files):
-            print(f"[{ep_idx + 1}/{len(files)}] {os.path.basename(path)}: src {n_full} -> trimmed {n_keep} ({n_keep/args.src_fps:.1f}s) -> 20Hz {len(indices)} frames", flush=True)
+        print(
+            f"[{ep_idx + 1:02d}/{len(files):02d}] {os.path.basename(path)}: "
+            f"src {n_full} -> release {info['t_release']} -> stop {info['t_stop']} -> "
+            f"trimmed 0..{n_keep-1} ({n_keep}f, {n_keep/args.src_fps:.2f}s, cut={info['trimmed_off_frames']}f, "
+            f"post_stop={info['kept_tail_sec']:.2f}s, drift={info['rem_drift_rad']:.4f}rad) -> 20Hz {len(indices)} frames",
+            flush=True,
+        )
 
     dataset.finalize()
     print(f"CONVERSION_DONE: episodes={len(files)}, src_frames={total_src_frames} -> trimmed_src={total_trimmed_src} -> dst_20hz_frames={total_dst_frames}")

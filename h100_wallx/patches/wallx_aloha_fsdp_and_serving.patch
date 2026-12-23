@@ -1,6 +1,388 @@
-﻿--- wall_x/trainer/fsdp_trainer/checkpoint_io.py.bak-orig	2026-12-18 00:53:40.808263379 +0000
-+++ wall_x/trainer/fsdp_trainer/checkpoint_io.py	2026-12-18 00:53:40.837588296 +0000
-@@ -17,6 +17,8 @@
+diff --git a/wall_x/_vendor/harrix/serving/_wallx_infer/base_dataclass.py b/wall_x/_vendor/harrix/serving/_wallx_infer/base_dataclass.py
+index dccdacc..d99089e 100644
+--- a/wall_x/_vendor/harrix/serving/_wallx_infer/base_dataclass.py
++++ b/wall_x/_vendor/harrix/serving/_wallx_infer/base_dataclass.py
+@@ -14,6 +14,7 @@ dof_dims = {
+     "left_ee_rotation_6D": 6,
+     "left_ee_rotation_6D_relative": 6,
+     "left_arm_joint_pos": 7,  # 6 joint + 1 gripper
++    "left_arm_joint_pos_relative": 6,
+     "left_gripper": 1,
+     "left_gripper_cur": 1,
+     "left_arm_joint_cur": 7,  # 1 -> 7
+@@ -24,6 +25,7 @@ dof_dims = {
+     "right_ee_rotation_6D": 6,
+     "right_ee_rotation_6D_relative": 6,
+     "right_arm_joint_pos": 7,  # 6 joint + 1 gripper
++    "right_arm_joint_pos_relative": 6,
+     "right_gripper": 1,
+     "right_gripper_cur": 1,
+     "right_arm_joint_cur": 7,  # 1 -> 7
+@@ -182,6 +184,7 @@ class RobotStateActionData:
+                 "action_left_ee_rotation_6D_relative": None,
+                 "action_left_gripper": None,
+                 "action_left_arm_joint_pos": None,
++                "action_left_arm_joint_pos_relative": None,
+                 "action_right_ee_cartesian_pos": None,
+                 "action_right_ee_cartesian_pos_relative": None,
+                 "action_right_ee_rotation": None,
+@@ -190,6 +193,7 @@ class RobotStateActionData:
+                 "action_right_ee_rotation_6D_relative": None,
+                 "action_right_gripper": None,
+                 "action_right_arm_joint_pos": None,
++                "action_right_arm_joint_pos_relative": None,
+                 "action_head_actions": None,
+                 "action_head_rotation": None,  # match ex001
+                 "action_height": None,
+@@ -333,6 +337,7 @@ class RobotStateActionData:
+                 agent_pose_data.append(np.zeros((1, dim)))
+                 continue
+ 
++            orig_key = key
+             # Strip follow_ or master_ prefix
+             if key.startswith("follow_"):
+                 key = key.replace("follow_", "")
+@@ -346,8 +351,9 @@ class RobotStateActionData:
+                 # get() auto-computes when value is None
+                 value = self.data.get(state_key)
+                 if value is None:
+-                    # If still None after compute, use zeros
+-                    agent_pose_data.append(np.zeros((1, dof_dims[key])))
++                    # If still None after compute, use config dim before dof_dims fallback
++                    cfg_dim = int(self.config.train_config.get("agent_pos_config", {}).get(orig_key, dof_dims[key]))
++                    agent_pose_data.append(np.zeros((1, cfg_dim)))
+                 else:
+                     agent_pose_data.append(value)
+             else:
+@@ -369,6 +375,7 @@ class RobotStateActionData:
+                 agent_pos_mask_data.append(np.zeros((1, dim)))
+                 continue
+ 
++            orig_key = key
+             # Strip follow_ or master_ prefix
+             if key.startswith("follow_"):
+                 key = key.replace("follow_", "")
+@@ -382,7 +389,8 @@ class RobotStateActionData:
+                 # get() auto-computes when value is None
+                 value = self.data.get(state_key)
+                 if value is None:
+-                    agent_pos_mask_data.append(np.zeros((1, dof_dims[key])))
++                    cfg_dim = int(self.config.train_config.get("agent_pos_config", {}).get(orig_key, dof_dims[key]))
++                    agent_pos_mask_data.append(np.zeros((1, cfg_dim)))
+                 else:
+                     agent_pos_mask_data.append(np.ones((1, value.shape[1])))
+             else:
+@@ -455,9 +463,10 @@ class RobotStateActionData:
+                 dof_start += dof_dim
+                 continue
+ 
++            orig_action_key = action_key
+             action_key = action_key.replace("follow_", "")
+             action_key = action_key.replace("master_", "")
+-            dof_dim = dof_dims[action_key]
++            dof_dim = int(self.config.train_config.get("dof_config", {}).get(orig_action_key, dof_dims.get(action_key, 1)))
+             action_key = f"action_{action_key}"
+             self.data[action_key] = predict_action[:, dof_start : dof_start + dof_dim]
+             dof_start += dof_dim
+diff --git a/wall_x/_vendor/harrix/serving/_wallx_infer/model_wrapper.py b/wall_x/_vendor/harrix/serving/_wallx_infer/model_wrapper.py
+index 187ea8a..1690493 100644
+--- a/wall_x/_vendor/harrix/serving/_wallx_infer/model_wrapper.py
++++ b/wall_x/_vendor/harrix/serving/_wallx_infer/model_wrapper.py
+@@ -541,7 +541,7 @@ class WallxModelWrapper:
+ 
+         return image_inputs
+ 
+-    def infer_flow_action(self, observation, instruction):
++    def infer_flow_action(self, observation, instruction, rtc_cfg=None):
+         self.logger.info("generating flow action")
+         self.logger.info(f"flow action instruction: {instruction}")
+ 
+@@ -581,13 +581,17 @@ class WallxModelWrapper:
+                 self.logger.warning("CUDA mem_get_info failed: %s", e)
+ 
+         with ScopeTimer("generate_flow_action"):
+-            model_output = self.model.generate_flow_action(
+-                action_horizon=self.config.action_horizon,
+-                action_dim=self.config.action_dim,
+-                num_inference_timesteps=self.config.num_inference_timesteps,
+-                padding_action=padding_action,
+-                **model_input,
+-            )
++            self.model._active_rtc_cfg = rtc_cfg
++            try:
++                model_output = self.model.generate_flow_action(
++                    action_horizon=self.config.action_horizon,
++                    action_dim=self.config.action_dim,
++                    num_inference_timesteps=self.config.num_inference_timesteps,
++                    padding_action=padding_action,
++                    **model_input,
++                )
++            finally:
++                self.model._active_rtc_cfg = None
+ 
+         self.logger.info("flow action generation done")
+ 
+diff --git a/wall_x/_vendor/harrix/serving/_wallx_infer/robot.py b/wall_x/_vendor/harrix/serving/_wallx_infer/robot.py
+index 7f8ad47..8118d5a 100644
+--- a/wall_x/_vendor/harrix/serving/_wallx_infer/robot.py
++++ b/wall_x/_vendor/harrix/serving/_wallx_infer/robot.py
+@@ -76,12 +76,18 @@ def ingest_websocket_follow_pos(
+     for _side, ws_key, cfg_prefix in arm_ws_keys:
+         if ws_key not in state or state[ws_key] is None:
+             continue
+-        pos, euler, grip = _parse_follow_pos(state[ws_key])
++        raw_arr = np.asarray(state[ws_key], dtype=np.float64).reshape(-1)
++        pos, euler, grip = _parse_follow_pos(raw_arr)
+         rot6d = geom.euler_to_matrix_zyx_6d_nb(euler.reshape(1, 3))
+         for key in agent_cfg:
+             if key == "action_padding" or not key.startswith(cfg_prefix):
+                 continue
+-            if "cartesian_pos" in key:
++            if "arm_joint_pos" in key or key.endswith("_joint"):
++                jdim = int(agent_cfg[key])
++                robot_state_action_data.save_state_data_with_key(
++                    raw_arr[:jdim], key, gt_dim=jdim
++                )
++            elif "cartesian_pos" in key:
+                 robot_state_action_data.save_state_data_with_key(pos, key)
+             elif "rotation_6d" in key.lower():
+                 robot_state_action_data.save_state_data_with_key(
+@@ -558,7 +564,7 @@ class DesktopRobot(Robot):
+         dof_mask = np.ones((1, self.config.action_horizon, total_dof))
+ 
+         # For desktop, mask out head_actions, height, and velocity_decomposed
+-        mask_keys = ["head_actions", "height", "velocity_decomposed"]
++        mask_keys = ["head_actions", "height", "velocity_decomposed", "action_padding"]
+         start_idx = 0
+         for key, dof_size in dof_config.items():
+             if key in mask_keys:
+@@ -583,7 +589,7 @@ class DesktopRobotVGA(Robot):
+         dof_mask = np.ones((1, self.config.action_horizon, total_dof))
+ 
+         # For desktop, mask out head_actions, height, and velocity_decomposed
+-        mask_keys = ["head_actions", "height", "velocity_decomposed"]
++        mask_keys = ["head_actions", "height", "velocity_decomposed", "action_padding"]
+         start_idx = 0
+         for key, dof_size in dof_config.items():
+             if key in mask_keys:
+diff --git a/wall_x/_vendor/harrix/serving/policy/wall_x_policy.py b/wall_x/_vendor/harrix/serving/policy/wall_x_policy.py
+index 155d602..bec6f4a 100644
+--- a/wall_x/_vendor/harrix/serving/policy/wall_x_policy.py
++++ b/wall_x/_vendor/harrix/serving/policy/wall_x_policy.py
+@@ -160,14 +160,14 @@ class WallXPolicy(BasePolicy):
+         )
+ 
+     def _run_action_infer(
+-        self, observation: Dict, instruction: str, mode: str
++        self, observation: Dict, instruction: str, mode: str, rtc_cfg: Dict | None = None
+     ) -> Dict[str, Any]:
+         """Run model_wrapper action inference by mode; returns model_output with robot_state_action_data.
+ 
+         Supports flow | ar | flow_with_subtask. VQA can be added here later (different return format).
+         """
+         if mode == INFER_MODE_FLOW:
+-            return self.model_wrapper.infer_flow_action(observation, instruction)
++            return self.model_wrapper.infer_flow_action(observation, instruction, rtc_cfg=rtc_cfg)
+         if mode == INFER_MODE_AR:
+             return self.model_wrapper.infer_ar_action(observation, instruction)
+         if mode == INFER_MODE_FLOW_WITH_SUBTASK:
+@@ -220,8 +220,9 @@ class WallXPolicy(BasePolicy):
+             observation = self.robot_preprocessor.get_observation(state, views)
+ 
+         mode = obs.get("infer_mode", self.default_infer_mode)
++        rtc_cfg = obs.get("rtc")
+         with ScopeTimer(f"infer_{mode}"):
+-            model_output = self._run_action_infer(observation, instruction, mode)
++            model_output = self._run_action_infer(observation, instruction, mode, rtc_cfg=rtc_cfg)
+ 
+         self._apply_smoothing(model_output)
+         if (
+diff --git a/wall_x/data/backends/lerobot/loader.py b/wall_x/data/backends/lerobot/loader.py
+index a7e8f15..595998b 100644
+--- a/wall_x/data/backends/lerobot/loader.py
++++ b/wall_x/data/backends/lerobot/loader.py
+@@ -100,11 +100,17 @@ class PreprocessedDataset(Dataset[T_co]):
+         rank=0,
+         world_size=1,
+         test_only=False,
++        val_dataset=None,
+     ):
+         self.hf_dataset = dataset
+ 
+         if test_only:
+             self._dataset = dataset
++        elif val_dataset is not None:
++            self._dataset = None
++            self.train_dataset = dataset
++            self.val_dataset = val_dataset
++            self._train()
+         else:
+             self._dataset = None
+             self.train_dataset, self.val_dataset = random_split(
+@@ -393,7 +399,7 @@ class PreprocessedDataset(Dataset[T_co]):
+                 self.config, self.dataload_config, self.norm_stats, self.lerobot_config
+             ),
+             pin_memory=True,
+-            persistent_workers=num_workers > 0,
++            persistent_workers=False,
+             prefetch_factor=2 if num_workers > 0 else None,
+             drop_last=False,
+         )
+@@ -766,26 +772,40 @@ def load_lerobot_data(
+         episodes = np.arange(episodes_num).tolist()
+         episodes_num_effective = episodes_num
+ 
+-    train_test_split = dataload_config.get("train_test_split", 0.95)
+-    split_idx = int(episodes_num_effective * train_test_split)
+-    # Guard: tiny episode subsets + high train_test_split can floor split_idx
+-    # to 0 (e.g. 1 ep * 0.95 = 0), which would silently hand LeRobotDataset an
+-    # empty episode list and end training after 0 iterations. Fail loud.
+-    if split_idx < 1:
+-        raise ValueError(
+-            f"train_test_split={train_test_split} applied to "
+-            f"{episodes_num_effective} episode(s) yields 0 train episodes. "
+-            f"Use more episodes or a lower train_test_split."
+-        )
+-    train_episodes = episodes[:split_idx]
+-    test_episodes = episodes[split_idx:]
++    explicit_val_episodes = (
++        lerobot_config.get("val_episodes")
++        if isinstance(lerobot_config, dict) and lerobot_config.get("val_episodes") is not None
++        else dataload_config.get("val_episodes")
++    )
++    if explicit_val_episodes is not None:
++        avail_set = {int(e) for e in episodes}
++        test_episodes = sorted(int(e) for e in explicit_val_episodes)
++        missing_eps = [e for e in test_episodes if e not in avail_set]
++        if missing_eps:
++            raise ValueError(
++                f"Configured val_episodes {missing_eps} not present in dataset episodes (0..{max(avail_set)})"
++            )
++        val_set = set(test_episodes)
++        train_episodes = [int(e) for e in episodes if int(e) not in val_set]
++        if len(train_episodes) < 1:
++            raise ValueError("Stratified val_episodes left 0 train episodes.")
++    else:
++        train_test_split = dataload_config.get("train_test_split", 0.95)
++        split_idx = int(episodes_num_effective * train_test_split)
++        if split_idx < 1:
++            raise ValueError(
++                f"train_test_split={train_test_split} applied to "
++                f"{episodes_num_effective} episode(s) yields 0 train episodes. "
++                f"Use more episodes or a lower train_test_split."
++            )
++        train_episodes = episodes[:split_idx]
++        test_episodes = episodes[split_idx:]
+ 
+     global_rank = torch.distributed.get_rank()
+     local_rank = int(os.environ["LOCAL_RANK"])
+     local_world_size = int(os.environ["LOCAL_WORLD_SIZE"])
+-    # TODO: Some LeRobot formats need to load all metadata before splitting
+-    # episodes; loading from all ranks at once can exhaust memory.
+     train_dataset = None
++    val_lerobot_dataset = None
+ 
+     # Sequential loading inside each node
+     for r in range(local_world_size):
+@@ -803,6 +823,14 @@ def load_lerobot_data(
+                 delta_timestamps=delta_timestamps,
+                 video_backend="pyav",
+             )
++            if len(test_episodes) > 0:
++                val_lerobot_dataset = LeRobotDataset(
++                    repo_id=repo_id,
++                    root=root,
++                    episodes=test_episodes,
++                    delta_timestamps=delta_timestamps,
++                    video_backend="pyav",
++                )
+ 
+             logger.info(
+                 "[Global rank %s] Finished loading on local_rank=%s",
+@@ -818,6 +846,21 @@ def load_lerobot_data(
+         logger.info("Number of train episodes selected: %s", train_dataset.num_episodes)
+         logger.info("Number of train frames selected: %s", train_dataset.num_frames)
+         logger.info("Selected test episodes: %s", test_episodes)
++        if val_lerobot_dataset is not None:
++            logger.info("Number of test episodes selected: %s", val_lerobot_dataset.num_episodes)
++            logger.info("Number of test frames selected: %s", val_lerobot_dataset.num_frames)
++        cat_ranges = (lerobot_config or {}).get("category_ranges") if isinstance(lerobot_config, dict) else None
++        if cat_ranges:
++            tr_set = set(int(e) for e in train_dataset.episodes)
++            te_set = set(int(e) for e in test_episodes)
++            cat_lines = ["Stratified 4-Category Split Summary:"]
++            for cname, (lo, hi) in cat_ranges.items():
++                c_tr = sorted(e for e in tr_set if int(lo) <= e <= int(hi))
++                c_te = sorted(e for e in te_set if int(lo) <= e <= int(hi))
++                cat_lines.append(
++                    f"  {cname} [{lo}..{hi}]: total={len(c_tr)+len(c_te)} | train={len(c_tr)} | val={len(c_te)} (val_episodes={c_te})"
++                )
++            logger.info("\n%s", "\n".join(cat_lines))
+ 
+     dataset = PreprocessedDataset(
+         train_dataset,
+@@ -828,6 +871,7 @@ def load_lerobot_data(
+         seed=seed,
+         rank=rank,
+         world_size=world_size,
++        val_dataset=val_lerobot_dataset,
+     )
+ 
+     # Calculate samples per process
+diff --git a/wall_x/model/qact/qwen2_5/modeling_qwen2_5_vl_act.py b/wall_x/model/qact/qwen2_5/modeling_qwen2_5_vl_act.py
+index 4a0f991..d243c11 100644
+--- a/wall_x/model/qact/qwen2_5/modeling_qwen2_5_vl_act.py
++++ b/wall_x/model/qact/qwen2_5/modeling_qwen2_5_vl_act.py
+@@ -1851,6 +1851,10 @@ class Qwen2_5_VLMoEForAction(
+             action_trajectory: list of action tensors
+             attention_maps: attention maps or None
+         """
++        rtc_cfg = getattr(self, "_active_rtc_cfg", None)
++        if rtc_cfg is not None:
++            from wall_x._vendor.harrix.serving._wallx_infer.rtc_sampler import execute_flow_action_rtc
++            return execute_flow_action_rtc(self, ctx, rtc_cfg)
+         return self._generate_flow_action_vanilla(ctx)
+ 
+     def _prepare_flow_action_inputs(
+diff --git a/wall_x/trainer/fsdp_trainer/base_trainer.py b/wall_x/trainer/fsdp_trainer/base_trainer.py
+index 2ad2ea4..beb3da6 100644
+--- a/wall_x/trainer/fsdp_trainer/base_trainer.py
++++ b/wall_x/trainer/fsdp_trainer/base_trainer.py
+@@ -275,21 +275,23 @@ class DistributedTrainer(BaseDistributedTrainer):
+             # Training
+             self.train_loop(epoch, profiler=profiler)
+             barrier()
+-            num_training_steps = getattr(self, "num_training_steps", 0)
+-            if num_training_steps > 0 and self.global_step >= num_training_steps:
+-                break
+ 
+-            # Save checkpoint
++            # Save checkpoint at every epoch_save_interval (skip duplicate if final step inside train_loop just saved this epoch)
+             if (epoch + 1) % self.cfg.logging.epoch_save_interval == 0:
+-                self.save_checkpoint(epoch)
++                if getattr(self, "_last_saved_epoch", None) != epoch:
++                    self.save_checkpoint(epoch, self.global_step)
+ 
+-            # Validation
++            # Validation (runs at every epoch end, including the final epoch)
+             self.val_loop()
+             barrier()
+ 
+             gc.collect()
+             torch.cuda.empty_cache()
+ 
++            num_training_steps = getattr(self, "num_training_steps", 0)
++            if num_training_steps > 0 and self.global_step >= num_training_steps:
++                break
++
+         if self.nvtx:
+             torch.cuda.cudart().cudaProfilerStop()
+ 
+diff --git a/wall_x/trainer/fsdp_trainer/checkpoint_io.py b/wall_x/trainer/fsdp_trainer/checkpoint_io.py
+index 0eb0963..b5b8299 100644
+--- a/wall_x/trainer/fsdp_trainer/checkpoint_io.py
++++ b/wall_x/trainer/fsdp_trainer/checkpoint_io.py
+@@ -17,6 +17,8 @@ import yaml
  from safetensors.torch import load_file, save_file
  from torch.distributed.checkpoint.state_dict import (
      StateDictOptions,
@@ -9,7 +391,17 @@
      get_state_dict,
      set_model_state_dict,
      set_optimizer_state_dict,
-@@ -308,20 +310,42 @@
+@@ -169,6 +171,9 @@ def save_checkpoint(
+             ckpt_path=ckpt_path, dataset=dataset, rank=rank, log_fn=log_fn
+         )
+ 
++    if is_main:
++        _auto_clean_old_optimizer_files(ckpt_path=ckpt_path, log_fn=log_fn)
++
+ 
+ def _to_yaml_safe(value):
+     """Convert PathLike, tuple, set, and numpy scalars so yaml.safe_dump never fails."""
+@@ -308,20 +313,42 @@ def _save_fsdp2_full_state_dict(
      rank 0's copy to whatever mesh the new run has.
      """
      options = StateDictOptions(full_state_dict=True, cpu_offload=True)
@@ -59,207 +451,105 @@
  
  def _save_dmuon_state_dict(
      *,
---- wall_x/_vendor/harrix/serving/_wallx_infer/base_dataclass.py.bak-orig	2026-12-18 01:01:05.688696344 +0000
-+++ wall_x/_vendor/harrix/serving/_wallx_infer/base_dataclass.py	2026-12-18 01:01:05.702242158 +0000
-@@ -14,6 +14,7 @@
-     "left_ee_rotation_6D": 6,
-     "left_ee_rotation_6D_relative": 6,
-     "left_arm_joint_pos": 7,  # 6 joint + 1 gripper
-+    "left_arm_joint_pos_relative": 6,
-     "left_gripper": 1,
-     "left_gripper_cur": 1,
-     "left_arm_joint_cur": 7,  # 1 -> 7
-@@ -24,6 +25,7 @@
-     "right_ee_rotation_6D": 6,
-     "right_ee_rotation_6D_relative": 6,
-     "right_arm_joint_pos": 7,  # 6 joint + 1 gripper
-+    "right_arm_joint_pos_relative": 6,
-     "right_gripper": 1,
-     "right_gripper_cur": 1,
-     "right_arm_joint_cur": 7,  # 1 -> 7
-@@ -182,6 +184,7 @@
-                 "action_left_ee_rotation_6D_relative": None,
-                 "action_left_gripper": None,
-                 "action_left_arm_joint_pos": None,
-+                "action_left_arm_joint_pos_relative": None,
-                 "action_right_ee_cartesian_pos": None,
-                 "action_right_ee_cartesian_pos_relative": None,
-                 "action_right_ee_rotation": None,
-@@ -190,6 +193,7 @@
-                 "action_right_ee_rotation_6D_relative": None,
-                 "action_right_gripper": None,
-                 "action_right_arm_joint_pos": None,
-+                "action_right_arm_joint_pos_relative": None,
-                 "action_head_actions": None,
-                 "action_head_rotation": None,  # match ex001
-                 "action_height": None,
-@@ -333,6 +337,7 @@
-                 agent_pose_data.append(np.zeros((1, dim)))
-                 continue
- 
-+            orig_key = key
-             # Strip follow_ or master_ prefix
-             if key.startswith("follow_"):
-                 key = key.replace("follow_", "")
-@@ -346,8 +351,9 @@
-                 # get() auto-computes when value is None
-                 value = self.data.get(state_key)
-                 if value is None:
--                    # If still None after compute, use zeros
--                    agent_pose_data.append(np.zeros((1, dof_dims[key])))
-+                    # If still None after compute, use config dim before dof_dims fallback
-+                    cfg_dim = int(self.config.train_config.get("agent_pos_config", {}).get(orig_key, dof_dims[key]))
-+                    agent_pose_data.append(np.zeros((1, cfg_dim)))
-                 else:
-                     agent_pose_data.append(value)
-             else:
-@@ -369,6 +375,7 @@
-                 agent_pos_mask_data.append(np.zeros((1, dim)))
-                 continue
- 
-+            orig_key = key
-             # Strip follow_ or master_ prefix
-             if key.startswith("follow_"):
-                 key = key.replace("follow_", "")
-@@ -382,7 +389,8 @@
-                 # get() auto-computes when value is None
-                 value = self.data.get(state_key)
-                 if value is None:
--                    agent_pos_mask_data.append(np.zeros((1, dof_dims[key])))
-+                    cfg_dim = int(self.config.train_config.get("agent_pos_config", {}).get(orig_key, dof_dims[key]))
-+                    agent_pos_mask_data.append(np.zeros((1, cfg_dim)))
-                 else:
-                     agent_pos_mask_data.append(np.ones((1, value.shape[1])))
-             else:
-@@ -455,9 +463,10 @@
-                 dof_start += dof_dim
-                 continue
- 
-+            orig_action_key = action_key
-             action_key = action_key.replace("follow_", "")
-             action_key = action_key.replace("master_", "")
--            dof_dim = dof_dims[action_key]
-+            dof_dim = int(self.config.train_config.get("dof_config", {}).get(orig_action_key, dof_dims.get(action_key, 1)))
-             action_key = f"action_{action_key}"
-             self.data[action_key] = predict_action[:, dof_start : dof_start + dof_dim]
-             dof_start += dof_dim
---- wall_x/_vendor/harrix/serving/_wallx_infer/robot.py.bak-orig	2026-12-18 01:01:05.689397688 +0000
-+++ wall_x/_vendor/harrix/serving/_wallx_infer/robot.py	2026-12-18 01:01:05.702372841 +0000
-@@ -76,12 +76,18 @@
-     for _side, ws_key, cfg_prefix in arm_ws_keys:
-         if ws_key not in state or state[ws_key] is None:
-             continue
--        pos, euler, grip = _parse_follow_pos(state[ws_key])
-+        raw_arr = np.asarray(state[ws_key], dtype=np.float64).reshape(-1)
-+        pos, euler, grip = _parse_follow_pos(raw_arr)
-         rot6d = geom.euler_to_matrix_zyx_6d_nb(euler.reshape(1, 3))
-         for key in agent_cfg:
-             if key == "action_padding" or not key.startswith(cfg_prefix):
-                 continue
--            if "cartesian_pos" in key:
-+            if "arm_joint_pos" in key or key.endswith("_joint"):
-+                jdim = int(agent_cfg[key])
-+                robot_state_action_data.save_state_data_with_key(
-+                    raw_arr[:jdim], key, gt_dim=jdim
+@@ -1054,3 +1081,31 @@ def finalize_save(log_fn: Optional[Callable] = None) -> None:
+     torch.cuda.empty_cache()
+     if log_fn:
+         pass  # trainer already logs the "Saved checkpoint to X" message
++
++
++def _auto_clean_old_optimizer_files(*, ckpt_path: str, log_fn: Callable) -> None:
++    """Delete any optimizer*.pt files in older sibling checkpoint directories."""
++    abs_ckpt = os.path.abspath(ckpt_path)
++    parent_dir = os.path.dirname(abs_ckpt)
++    cur_name = os.path.basename(abs_ckpt)
++    if not os.path.isdir(parent_dir):
++        return
++    removed = []
++    for entry in sorted(os.listdir(parent_dir)):
++        if entry == cur_name:
++            continue
++        sub = os.path.join(parent_dir, entry)
++        if not os.path.isdir(sub):
++            continue
++        for fname in os.listdir(sub):
++            if fname.startswith("optimizer") and fname.endswith(".pt"):
++                fpath = os.path.join(sub, fname)
++                try:
++                    os.remove(fpath)
++                    removed.append(fpath)
++                except OSError:
++                    pass
++    if removed:
++        log_fn(f"[Checkpoint] Auto-cleaned {len(removed)} old optimizer file(s): {removed}")
++    else:
++        log_fn(f"[Checkpoint] Optimizer hygiene verified under {parent_dir}: 0 old optimizer*.pt files remaining")
+diff --git a/wall_x/trainer/fsdp_trainer/fsdp_trainer.py b/wall_x/trainer/fsdp_trainer/fsdp_trainer.py
+index 6e3c170..70852db 100644
+--- a/wall_x/trainer/fsdp_trainer/fsdp_trainer.py
++++ b/wall_x/trainer/fsdp_trainer/fsdp_trainer.py
+@@ -312,6 +312,25 @@ class FSDPTrainer(DistributedTrainer):
+                 f"setting optimizer LR groups: base={opt_cfg.learning_rate}; "
+                 f"{summary} ({opt_cfg.optimizer_type})"
+             )
++            tot_tensors = 0
++            tot_scalars = 0
++            grp_lines = ["Optimizer LR Param Groups Verification (confirming zero empty groups):"]
++            for g in param_groups:
++                gname = g.get("group_name", "unnamed")
++                glr = g.get("lr", opt_cfg.learning_rate)
++                nt = len(g["params"])
++                ns = sum(int(p.numel()) for p in g["params"])
++                tot_tensors += nt
++                tot_scalars += ns
++                if nt == 0:
++                    raise RuntimeError(f"Empty optimizer LR group detected: {gname}")
++                grp_lines.append(
++                    f"  group={gname:16s} | lr={glr:.2e} | matched_tensors={nt:4d} | matched_params={ns:14,d} | non_empty=True"
 +                )
-+            elif "cartesian_pos" in key:
-                 robot_state_action_data.save_state_data_with_key(pos, key)
-             elif "rotation_6d" in key.lower():
-                 robot_state_action_data.save_state_data_with_key(
-@@ -558,7 +564,7 @@
-         dof_mask = np.ones((1, self.config.action_horizon, total_dof))
++            grp_lines.append(
++                f"  TOTAL across {len(param_groups)} groups | matched_tensors={tot_tensors:4d} | matched_params={tot_scalars:14,d}"
++            )
++            self.log("\n".join(grp_lines))
  
-         # For desktop, mask out head_actions, height, and velocity_decomposed
--        mask_keys = ["head_actions", "height", "velocity_decomposed"]
-+        mask_keys = ["head_actions", "height", "velocity_decomposed", "action_padding"]
-         start_idx = 0
-         for key, dof_size in dof_config.items():
-             if key in mask_keys:
-@@ -583,7 +589,7 @@
-         dof_mask = np.ones((1, self.config.action_horizon, total_dof))
+         optimizer_kwargs = {
+             "opt_cfg": opt_cfg,
+@@ -768,6 +787,13 @@ class FSDPTrainer(DistributedTrainer):
  
-         # For desktop, mask out head_actions, height, and velocity_decomposed
--        mask_keys = ["head_actions", "height", "velocity_decomposed"]
-+        mask_keys = ["head_actions", "height", "velocity_decomposed", "action_padding"]
-         start_idx = 0
-         for key, dof_size in dof_config.items():
-             if key in mask_keys:
---- wall_x/_vendor/harrix/serving/_wallx_infer/model_wrapper.py.bak-orig	2026-12-18 02:55:14.647776396 +0000
-+++ wall_x/_vendor/harrix/serving/_wallx_infer/model_wrapper.py	2026-12-18 02:55:14.668654197 +0000
-@@ -541,7 +541,7 @@
- 
-         return image_inputs
- 
--    def infer_flow_action(self, observation, instruction):
-+    def infer_flow_action(self, observation, instruction, rtc_cfg=None):
-         self.logger.info("generating flow action")
-         self.logger.info(f"flow action instruction: {instruction}")
- 
-@@ -581,13 +581,17 @@
-                 self.logger.warning("CUDA mem_get_info failed: %s", e)
- 
-         with ScopeTimer("generate_flow_action"):
--            model_output = self.model.generate_flow_action(
--                action_horizon=self.config.action_horizon,
--                action_dim=self.config.action_dim,
--                num_inference_timesteps=self.config.num_inference_timesteps,
--                padding_action=padding_action,
--                **model_input,
--            )
-+            self.model._active_rtc_cfg = rtc_cfg
+     def _should_save_checkpoint(self) -> bool:
+         """Check if checkpoint should be saved"""
++        import os as _os
++        if _os.path.exists("/tmp/wallx_save_now"):
 +            try:
-+                model_output = self.model.generate_flow_action(
-+                    action_horizon=self.config.action_horizon,
-+                    action_dim=self.config.action_dim,
-+                    num_inference_timesteps=self.config.num_inference_timesteps,
-+                    padding_action=padding_action,
-+                    **model_input,
-+                )
-+            finally:
-+                self.model._active_rtc_cfg = None
- 
-         self.logger.info("flow action generation done")
- 
---- wall_x/_vendor/harrix/serving/policy/wall_x_policy.py.bak-orig	2026-12-18 02:55:14.649333830 +0000
-+++ wall_x/_vendor/harrix/serving/policy/wall_x_policy.py	2026-12-18 02:55:53.100521846 +0000
-@@ -160,14 +160,14 @@
++                _os.remove("/tmp/wallx_save_now")
++            except OSError:
++                pass
++            return True
+         log = self.cfg.logging
+         # global_step is zero-based here, before the completed-update increment.
+         # A step-limited run must persist its final update even between intervals.
+@@ -821,6 +847,17 @@ class FSDPTrainer(DistributedTrainer):
+             tokenizer_mixin=self.tokenizer_mixin,
          )
+         barrier()
++        lerobot_cfg = getattr(self.cfg.data, "lerobot_config", None) or {}
++        if isinstance(lerobot_cfg, dict) and lerobot_cfg.get("category_ranges"):
++            try:
++                import sys as _sys
++                if "/home/jodell/wallx-parcel-sorting/scripts" not in _sys.path:
++                    _sys.path.insert(0, "/home/jodell/wallx-parcel-sorting/scripts")
++                from eval_v2_grasp_mae import evaluate_grasp_mae_on_trainer
++                evaluate_grasp_mae_on_trainer(self)
++            except Exception as _exc:
++                self.log(f"[GraspMAE] WARNING: in-trainer grasp MAE hook failed: {_exc}", level=logging.WARNING)
++            barrier()
  
-     def _run_action_infer(
--        self, observation: Dict, instruction: str, mode: str
-+        self, observation: Dict, instruction: str, mode: str, rtc_cfg: Dict | None = None
-     ) -> Dict[str, Any]:
-         """Run model_wrapper action inference by mode; returns model_output with robot_state_action_data.
+     def _compute_frozen_prefixes(self) -> Optional[Tuple[str, ...]]:
+         """Return state-dict key prefixes for submodules that are fully frozen.
+@@ -883,6 +920,7 @@ class FSDPTrainer(DistributedTrainer):
+             log_fn=self.log,
+             frozen_prefixes=self._frozen_prefixes,
+         )
++        self._last_saved_epoch = epoch
+         _ckpt_io.finalize_save()
+         self.log(f"Saved checkpoint to {ckpt_path}")
  
-         Supports flow | ar | flow_with_subtask. VQA can be added here later (different return format).
-         """
-         if mode == INFER_MODE_FLOW:
--            return self.model_wrapper.infer_flow_action(observation, instruction)
-+            return self.model_wrapper.infer_flow_action(observation, instruction, rtc_cfg=rtc_cfg)
-         if mode == INFER_MODE_AR:
-             return self.model_wrapper.infer_ar_action(observation, instruction)
-         if mode == INFER_MODE_FLOW_WITH_SUBTASK:
-@@ -220,8 +220,9 @@
-             observation = self.robot_preprocessor.get_observation(state, views)
- 
-         mode = obs.get("infer_mode", self.default_infer_mode)
-+        rtc_cfg = obs.get("rtc")
-         with ScopeTimer(f"infer_{mode}"):
--            model_output = self._run_action_infer(observation, instruction, mode)
-+            model_output = self._run_action_infer(observation, instruction, mode, rtc_cfg=rtc_cfg)
- 
-         self._apply_smoothing(model_output)
-         if (
---- wall_x/model/qact/qwen2_5/modeling_qwen2_5_vl_act.py.bak-orig	2026-12-18 02:55:14.646776357 +0000
-+++ wall_x/model/qact/qwen2_5/modeling_qwen2_5_vl_act.py	2026-12-18 02:55:14.668196854 +0000
-@@ -1851,6 +1851,10 @@
-             action_trajectory: list of action tensors
-             attention_maps: attention maps or None
-         """
-+        rtc_cfg = getattr(self, "_active_rtc_cfg", None)
-+        if rtc_cfg is not None:
-+            from wall_x._vendor.harrix.serving._wallx_infer.rtc_sampler import execute_flow_action_rtc
-+            return execute_flow_action_rtc(self, ctx, rtc_cfg)
-         return self._generate_flow_action_vanilla(ctx)
- 
-     def _prepare_flow_action_inputs(

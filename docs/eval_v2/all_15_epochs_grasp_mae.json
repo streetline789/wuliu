@@ -1,0 +1,1757 @@
+{
+  "0_951": {
+    "categories": {
+      "Cat1_空框正面": {
+        "range": [
+          0,
+          26
+        ],
+        "val_episodes": [
+          13,
+          26
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.11040222039446235,
+        "grasp_pose_right_arm_mae_deg": 6.325581277475835,
+        "grasp_chunk_right_arm_mae_rad": 0.13459529541432858,
+        "grasp_right_gripper_mae": 0.21778798662126064
+      },
+      "Cat2_空框反面": {
+        "range": [
+          27,
+          48
+        ],
+        "val_episodes": [
+          37,
+          48
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.18403206951916218,
+        "grasp_pose_right_arm_mae_deg": 10.544260878506154,
+        "grasp_chunk_right_arm_mae_rad": 0.20297903381288052,
+        "grasp_right_gripper_mae": 0.22604604996740818
+      },
+      "Cat3_有件反面": {
+        "range": [
+          49,
+          67
+        ],
+        "val_episodes": [
+          58,
+          67
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.18283667229115963,
+        "grasp_pose_right_arm_mae_deg": 10.475769662499971,
+        "grasp_chunk_right_arm_mae_rad": 0.18456622771918774,
+        "grasp_right_gripper_mae": 0.22291836235672235
+      },
+      "Cat4_有件正面": {
+        "range": [
+          68,
+          83
+        ],
+        "val_episodes": [
+          75,
+          83
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.10778760816901922,
+        "grasp_pose_right_arm_mae_deg": 6.175775031894636,
+        "grasp_chunk_right_arm_mae_rad": 0.1266982238739729,
+        "grasp_right_gripper_mae": 0.216711251065135
+      }
+    },
+    "overall_mean": {
+      "grasp_pose_right_arm_mae_rad": 0.14626464259345084,
+      "grasp_pose_right_arm_mae_deg": 8.380346712594148,
+      "grasp_chunk_right_arm_mae_rad": 0.16220969520509243,
+      "grasp_right_gripper_mae": 0.22086591250263155
+    },
+    "per_episode": {
+      "13": {
+        "t_grasp_20hz": 32,
+        "grasp_pose_right_arm_mae_rad": 0.09324610885232687,
+        "grasp_chunk_right_arm_mae_rad": 0.11702140234410763,
+        "grasp_right_gripper_mae": 0.20319798216223717
+      },
+      "26": {
+        "t_grasp_20hz": 38,
+        "grasp_pose_right_arm_mae_rad": 0.12755833193659782,
+        "grasp_chunk_right_arm_mae_rad": 0.15216918848454952,
+        "grasp_right_gripper_mae": 0.23237799108028412
+      },
+      "37": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.1892971284687519,
+        "grasp_chunk_right_arm_mae_rad": 0.18193939328193665,
+        "grasp_right_gripper_mae": 0.20039952918887138
+      },
+      "48": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.17876701056957245,
+        "grasp_chunk_right_arm_mae_rad": 0.2240186743438244,
+        "grasp_right_gripper_mae": 0.251692570745945
+      },
+      "58": {
+        "t_grasp_20hz": 36,
+        "grasp_pose_right_arm_mae_rad": 0.1812404915690422,
+        "grasp_chunk_right_arm_mae_rad": 0.18651088699698448,
+        "grasp_right_gripper_mae": 0.24111871048808098
+      },
+      "67": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.18443285301327705,
+        "grasp_chunk_right_arm_mae_rad": 0.182621568441391,
+        "grasp_right_gripper_mae": 0.20471801422536373
+      },
+      "75": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.10750786028802395,
+        "grasp_chunk_right_arm_mae_rad": 0.14380920305848122,
+        "grasp_right_gripper_mae": 0.2375882938504219
+      },
+      "83": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.1080673560500145,
+        "grasp_chunk_right_arm_mae_rad": 0.10958724468946457,
+        "grasp_right_gripper_mae": 0.1958342082798481
+      }
+    },
+    "elapsed_sec": 14.39
+  },
+  "1_1902": {
+    "categories": {
+      "Cat1_空框正面": {
+        "range": [
+          0,
+          26
+        ],
+        "val_episodes": [
+          13,
+          26
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.08925303537398577,
+        "grasp_pose_right_arm_mae_deg": 5.1138222356612255,
+        "grasp_chunk_right_arm_mae_rad": 0.12205988075584173,
+        "grasp_right_gripper_mae": 0.19001541379839182
+      },
+      "Cat2_空框反面": {
+        "range": [
+          27,
+          48
+        ],
+        "val_episodes": [
+          37,
+          48
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.14760277047753334,
+        "grasp_pose_right_arm_mae_deg": 8.457015792800847,
+        "grasp_chunk_right_arm_mae_rad": 0.17754723317921162,
+        "grasp_right_gripper_mae": 0.19022042863070965
+      },
+      "Cat3_有件反面": {
+        "range": [
+          49,
+          67
+        ],
+        "val_episodes": [
+          58,
+          67
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.13824260141700506,
+        "grasp_pose_right_arm_mae_deg": 7.920717610103644,
+        "grasp_chunk_right_arm_mae_rad": 0.15398134756833315,
+        "grasp_right_gripper_mae": 0.18666902091354132
+      },
+      "Cat4_有件正面": {
+        "range": [
+          68,
+          83
+        ],
+        "val_episodes": [
+          75,
+          83
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.08493381179869175,
+        "grasp_pose_right_arm_mae_deg": 4.866348954023472,
+        "grasp_chunk_right_arm_mae_rad": 0.1114236656576395,
+        "grasp_right_gripper_mae": 0.1868132408708334
+      }
+    },
+    "overall_mean": {
+      "grasp_pose_right_arm_mae_rad": 0.11500805476680398,
+      "grasp_pose_right_arm_mae_deg": 6.589476148147297,
+      "grasp_chunk_right_arm_mae_rad": 0.1412530317902565,
+      "grasp_right_gripper_mae": 0.18842952605336905
+    },
+    "per_episode": {
+      "13": {
+        "t_grasp_20hz": 32,
+        "grasp_pose_right_arm_mae_rad": 0.07806158810853958,
+        "grasp_chunk_right_arm_mae_rad": 0.12155323289334774,
+        "grasp_right_gripper_mae": 0.17148951813578606
+      },
+      "26": {
+        "t_grasp_20hz": 38,
+        "grasp_pose_right_arm_mae_rad": 0.10044448263943195,
+        "grasp_chunk_right_arm_mae_rad": 0.12256652861833572,
+        "grasp_right_gripper_mae": 0.20854130946099758
+      },
+      "37": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.13638860173523426,
+        "grasp_chunk_right_arm_mae_rad": 0.1622251234948635,
+        "grasp_right_gripper_mae": 0.16268401592969894
+      },
+      "48": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.15881693921983242,
+        "grasp_chunk_right_arm_mae_rad": 0.19286934286355972,
+        "grasp_right_gripper_mae": 0.21775684133172035
+      },
+      "58": {
+        "t_grasp_20hz": 36,
+        "grasp_pose_right_arm_mae_rad": 0.1435798704624176,
+        "grasp_chunk_right_arm_mae_rad": 0.16002529300749302,
+        "grasp_right_gripper_mae": 0.21298485063016415
+      },
+      "67": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.13290533237159252,
+        "grasp_chunk_right_arm_mae_rad": 0.14793740212917328,
+        "grasp_right_gripper_mae": 0.1603531911969185
+      },
+      "75": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.07965827360749245,
+        "grasp_chunk_right_arm_mae_rad": 0.11288310401141644,
+        "grasp_right_gripper_mae": 0.20341088250279427
+      },
+      "83": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.09020934998989105,
+        "grasp_chunk_right_arm_mae_rad": 0.10996422730386257,
+        "grasp_right_gripper_mae": 0.17021559923887253
+      }
+    },
+    "elapsed_sec": 14.54
+  },
+  "2_2853": {
+    "categories": {
+      "Cat1_空框正面": {
+        "range": [
+          0,
+          26
+        ],
+        "val_episodes": [
+          13,
+          26
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.09775389079004526,
+        "grasp_pose_right_arm_mae_deg": 5.600885373252362,
+        "grasp_chunk_right_arm_mae_rad": 0.11550091113895178,
+        "grasp_right_gripper_mae": 0.18001186940819025
+      },
+      "Cat2_空框反面": {
+        "range": [
+          27,
+          48
+        ],
+        "val_episodes": [
+          37,
+          48
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.13767275772988796,
+        "grasp_pose_right_arm_mae_deg": 7.888067971849661,
+        "grasp_chunk_right_arm_mae_rad": 0.16413787379860878,
+        "grasp_right_gripper_mae": 0.186891445890069
+      },
+      "Cat3_有件反面": {
+        "range": [
+          49,
+          67
+        ],
+        "val_episodes": [
+          58,
+          67
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.13444031588733196,
+        "grasp_pose_right_arm_mae_deg": 7.702862696749711,
+        "grasp_chunk_right_arm_mae_rad": 0.1589841190725565,
+        "grasp_right_gripper_mae": 0.17817701026797295
+      },
+      "Cat4_有件正面": {
+        "range": [
+          68,
+          83
+        ],
+        "val_episodes": [
+          75,
+          83
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.08062572963535786,
+        "grasp_pose_right_arm_mae_deg": 4.619514028268851,
+        "grasp_chunk_right_arm_mae_rad": 0.10728321690112352,
+        "grasp_right_gripper_mae": 0.18286280613392591
+      }
+    },
+    "overall_mean": {
+      "grasp_pose_right_arm_mae_rad": 0.11262317351065576,
+      "grasp_pose_right_arm_mae_deg": 6.452832517530146,
+      "grasp_chunk_right_arm_mae_rad": 0.13647653022781014,
+      "grasp_right_gripper_mae": 0.18198578292503953
+    },
+    "per_episode": {
+      "13": {
+        "t_grasp_20hz": 32,
+        "grasp_pose_right_arm_mae_rad": 0.08412406966090202,
+        "grasp_chunk_right_arm_mae_rad": 0.10346301458775997,
+        "grasp_right_gripper_mae": 0.1568416804075241
+      },
+      "26": {
+        "t_grasp_20hz": 38,
+        "grasp_pose_right_arm_mae_rad": 0.1113837119191885,
+        "grasp_chunk_right_arm_mae_rad": 0.12753880769014359,
+        "grasp_right_gripper_mae": 0.2031820584088564
+      },
+      "37": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.13626661337912083,
+        "grasp_chunk_right_arm_mae_rad": 0.1564117595553398,
+        "grasp_right_gripper_mae": 0.16198211908340454
+      },
+      "48": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.1390789020806551,
+        "grasp_chunk_right_arm_mae_rad": 0.17186398804187775,
+        "grasp_right_gripper_mae": 0.21180077269673347
+      },
+      "58": {
+        "t_grasp_20hz": 36,
+        "grasp_pose_right_arm_mae_rad": 0.13858347572386265,
+        "grasp_chunk_right_arm_mae_rad": 0.17511704564094543,
+        "grasp_right_gripper_mae": 0.20113565772771835
+      },
+      "67": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.13029715605080128,
+        "grasp_chunk_right_arm_mae_rad": 0.14285119250416756,
+        "grasp_right_gripper_mae": 0.15521836280822754
+      },
+      "75": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.06828094832599163,
+        "grasp_chunk_right_arm_mae_rad": 0.10943774692714214,
+        "grasp_right_gripper_mae": 0.20097588934004307
+      },
+      "83": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.09297051094472408,
+        "grasp_chunk_right_arm_mae_rad": 0.1051286868751049,
+        "grasp_right_gripper_mae": 0.16474972292780876
+      }
+    },
+    "elapsed_sec": 14.78
+  },
+  "3_3804": {
+    "categories": {
+      "Cat1_空框正面": {
+        "range": [
+          0,
+          26
+        ],
+        "val_episodes": [
+          13,
+          26
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.09020294062793255,
+        "grasp_pose_right_arm_mae_deg": 5.168247797649679,
+        "grasp_chunk_right_arm_mae_rad": 0.1136334678158164,
+        "grasp_right_gripper_mae": 0.17895842716097832
+      },
+      "Cat2_空框反面": {
+        "range": [
+          27,
+          48
+        ],
+        "val_episodes": [
+          37,
+          48
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.1046399287879467,
+        "grasp_pose_right_arm_mae_deg": 5.995426288098829,
+        "grasp_chunk_right_arm_mae_rad": 0.14941294956952333,
+        "grasp_right_gripper_mae": 0.1687202649191022
+      },
+      "Cat3_有件反面": {
+        "range": [
+          49,
+          67
+        ],
+        "val_episodes": [
+          58,
+          67
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.11758351232856512,
+        "grasp_pose_right_arm_mae_deg": 6.737038996751264,
+        "grasp_chunk_right_arm_mae_rad": 0.14242246188223362,
+        "grasp_right_gripper_mae": 0.1725101498886943
+      },
+      "Cat4_有件正面": {
+        "range": [
+          68,
+          83
+        ],
+        "val_episodes": [
+          75,
+          83
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.07780633959919214,
+        "grasp_pose_right_arm_mae_deg": 4.457974878395319,
+        "grasp_chunk_right_arm_mae_rad": 0.10144043527543545,
+        "grasp_right_gripper_mae": 0.17461700644344091
+      }
+    },
+    "overall_mean": {
+      "grasp_pose_right_arm_mae_rad": 0.09755818033590913,
+      "grasp_pose_right_arm_mae_deg": 5.589671990223773,
+      "grasp_chunk_right_arm_mae_rad": 0.1267273286357522,
+      "grasp_right_gripper_mae": 0.17370146210305393
+    },
+    "per_episode": {
+      "13": {
+        "t_grasp_20hz": 32,
+        "grasp_pose_right_arm_mae_rad": 0.07542751170694828,
+        "grasp_chunk_right_arm_mae_rad": 0.10179566964507103,
+        "grasp_right_gripper_mae": 0.15892033278942108
+      },
+      "26": {
+        "t_grasp_20hz": 38,
+        "grasp_pose_right_arm_mae_rad": 0.10497836954891682,
+        "grasp_chunk_right_arm_mae_rad": 0.12547126598656178,
+        "grasp_right_gripper_mae": 0.19899652153253555
+      },
+      "37": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.10086566023528576,
+        "grasp_chunk_right_arm_mae_rad": 0.13568662479519844,
+        "grasp_right_gripper_mae": 0.144650986418128
+      },
+      "48": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.10841419734060764,
+        "grasp_chunk_right_arm_mae_rad": 0.16313927434384823,
+        "grasp_right_gripper_mae": 0.19278954342007637
+      },
+      "58": {
+        "t_grasp_20hz": 36,
+        "grasp_pose_right_arm_mae_rad": 0.11711128614842892,
+        "grasp_chunk_right_arm_mae_rad": 0.15394171699881554,
+        "grasp_right_gripper_mae": 0.19192659854888916
+      },
+      "67": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.11805573850870132,
+        "grasp_chunk_right_arm_mae_rad": 0.1309032067656517,
+        "grasp_right_gripper_mae": 0.1530937012284994
+      },
+      "75": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.06951999850571156,
+        "grasp_chunk_right_arm_mae_rad": 0.10758538171648979,
+        "grasp_right_gripper_mae": 0.18983277305960655
+      },
+      "83": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.08609268069267273,
+        "grasp_chunk_right_arm_mae_rad": 0.0952954888343811,
+        "grasp_right_gripper_mae": 0.15940123982727528
+      }
+    },
+    "elapsed_sec": 14.78
+  },
+  "4_4755": {
+    "categories": {
+      "Cat1_空框正面": {
+        "range": [
+          0,
+          26
+        ],
+        "val_episodes": [
+          13,
+          26
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.08545234380289912,
+        "grasp_pose_right_arm_mae_deg": 4.896058649407014,
+        "grasp_chunk_right_arm_mae_rad": 0.11006860621273518,
+        "grasp_right_gripper_mae": 0.150853106752038
+      },
+      "Cat2_空框反面": {
+        "range": [
+          27,
+          48
+        ],
+        "val_episodes": [
+          37,
+          48
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.11999954376369715,
+        "grasp_pose_right_arm_mae_deg": 6.875467401155265,
+        "grasp_chunk_right_arm_mae_rad": 0.14659422729164362,
+        "grasp_right_gripper_mae": 0.15922174602746964
+      },
+      "Cat3_有件反面": {
+        "range": [
+          49,
+          67
+        ],
+        "val_episodes": [
+          58,
+          67
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.11702101025730371,
+        "grasp_pose_right_arm_mae_deg": 6.7048100021006185,
+        "grasp_chunk_right_arm_mae_rad": 0.1421365151181817,
+        "grasp_right_gripper_mae": 0.1466977521777153
+      },
+      "Cat4_有件正面": {
+        "range": [
+          68,
+          83
+        ],
+        "val_episodes": [
+          75,
+          83
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.077556146774441,
+        "grasp_pose_right_arm_mae_deg": 4.4436398854726225,
+        "grasp_chunk_right_arm_mae_rad": 0.10018415376543999,
+        "grasp_right_gripper_mae": 0.15406994987279177
+      }
+    },
+    "overall_mean": {
+      "grasp_pose_right_arm_mae_rad": 0.10000726114958525,
+      "grasp_pose_right_arm_mae_deg": 5.7299939845338805,
+      "grasp_chunk_right_arm_mae_rad": 0.12474587559700012,
+      "grasp_right_gripper_mae": 0.15271063870750368
+    },
+    "per_episode": {
+      "13": {
+        "t_grasp_20hz": 32,
+        "grasp_pose_right_arm_mae_rad": 0.0767843471840024,
+        "grasp_chunk_right_arm_mae_rad": 0.09931530430912971,
+        "grasp_right_gripper_mae": 0.12096499279141426
+      },
+      "26": {
+        "t_grasp_20hz": 38,
+        "grasp_pose_right_arm_mae_rad": 0.09412034042179585,
+        "grasp_chunk_right_arm_mae_rad": 0.12082190811634064,
+        "grasp_right_gripper_mae": 0.18074122071266174
+      },
+      "37": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.11329221352934837,
+        "grasp_chunk_right_arm_mae_rad": 0.13479148782789707,
+        "grasp_right_gripper_mae": 0.13238347508013248
+      },
+      "48": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.12670687399804592,
+        "grasp_chunk_right_arm_mae_rad": 0.15839696675539017,
+        "grasp_right_gripper_mae": 0.18606001697480679
+      },
+      "58": {
+        "t_grasp_20hz": 36,
+        "grasp_pose_right_arm_mae_rad": 0.11928839981555939,
+        "grasp_chunk_right_arm_mae_rad": 0.1587041299790144,
+        "grasp_right_gripper_mae": 0.16853592358529568
+      },
+      "67": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.11475362069904804,
+        "grasp_chunk_right_arm_mae_rad": 0.12556890025734901,
+        "grasp_right_gripper_mae": 0.12485958077013493
+      },
+      "75": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.07153754029422998,
+        "grasp_chunk_right_arm_mae_rad": 0.10389167442917824,
+        "grasp_right_gripper_mae": 0.17113071493804455
+      },
+      "83": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.08357475325465202,
+        "grasp_chunk_right_arm_mae_rad": 0.09647663310170174,
+        "grasp_right_gripper_mae": 0.137009184807539
+      }
+    },
+    "elapsed_sec": 14.27
+  },
+  "5_5706": {
+    "categories": {
+      "Cat1_空框正面": {
+        "range": [
+          0,
+          26
+        ],
+        "val_episodes": [
+          13,
+          26
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.07989612873643637,
+        "grasp_pose_right_arm_mae_deg": 4.577710976031699,
+        "grasp_chunk_right_arm_mae_rad": 0.10675020515918732,
+        "grasp_right_gripper_mae": 0.1407939661294222
+      },
+      "Cat2_空框反面": {
+        "range": [
+          27,
+          48
+        ],
+        "val_episodes": [
+          37,
+          48
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.09488590620458126,
+        "grasp_pose_right_arm_mae_deg": 5.4365619607966975,
+        "grasp_chunk_right_arm_mae_rad": 0.1322098970413208,
+        "grasp_right_gripper_mae": 0.14331371150910854
+      },
+      "Cat3_有件反面": {
+        "range": [
+          49,
+          67
+        ],
+        "val_episodes": [
+          58,
+          67
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.10496240761131048,
+        "grasp_pose_right_arm_mae_deg": 6.013902963659919,
+        "grasp_chunk_right_arm_mae_rad": 0.12856328953057528,
+        "grasp_right_gripper_mae": 0.13657663110643625
+      },
+      "Cat4_有件正面": {
+        "range": [
+          68,
+          83
+        ],
+        "val_episodes": [
+          75,
+          83
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.07098864810541272,
+        "grasp_pose_right_arm_mae_deg": 4.067349929779517,
+        "grasp_chunk_right_arm_mae_rad": 0.09492416027933359,
+        "grasp_right_gripper_mae": 0.14595850463956594
+      }
+    },
+    "overall_mean": {
+      "grasp_pose_right_arm_mae_rad": 0.08768327266443521,
+      "grasp_pose_right_arm_mae_deg": 5.023881457566958,
+      "grasp_chunk_right_arm_mae_rad": 0.11561188800260425,
+      "grasp_right_gripper_mae": 0.14166070334613323
+    },
+    "per_episode": {
+      "13": {
+        "t_grasp_20hz": 32,
+        "grasp_pose_right_arm_mae_rad": 0.06726260017603636,
+        "grasp_chunk_right_arm_mae_rad": 0.09017702750861645,
+        "grasp_right_gripper_mae": 0.11269448883831501
+      },
+      "26": {
+        "t_grasp_20hz": 38,
+        "grasp_pose_right_arm_mae_rad": 0.09252965729683638,
+        "grasp_chunk_right_arm_mae_rad": 0.12332338280975819,
+        "grasp_right_gripper_mae": 0.16889344342052937
+      },
+      "37": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.08182113617658615,
+        "grasp_chunk_right_arm_mae_rad": 0.12169520556926727,
+        "grasp_right_gripper_mae": 0.12082585319876671
+      },
+      "48": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.10795067623257637,
+        "grasp_chunk_right_arm_mae_rad": 0.14272458851337433,
+        "grasp_right_gripper_mae": 0.16580156981945038
+      },
+      "58": {
+        "t_grasp_20hz": 36,
+        "grasp_pose_right_arm_mae_rad": 0.10531741194427013,
+        "grasp_chunk_right_arm_mae_rad": 0.1373634897172451,
+        "grasp_right_gripper_mae": 0.1560809537768364
+      },
+      "67": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.10460740327835083,
+        "grasp_chunk_right_arm_mae_rad": 0.11976308934390545,
+        "grasp_right_gripper_mae": 0.11707230843603611
+      },
+      "75": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.06605154369026423,
+        "grasp_chunk_right_arm_mae_rad": 0.10046566277742386,
+        "grasp_right_gripper_mae": 0.16298597306013107
+      },
+      "83": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.07592575252056122,
+        "grasp_chunk_right_arm_mae_rad": 0.08938265778124332,
+        "grasp_right_gripper_mae": 0.12893103621900082
+      }
+    },
+    "elapsed_sec": 14.65
+  },
+  "6_6657": {
+    "categories": {
+      "Cat1_空框正面": {
+        "range": [
+          0,
+          26
+        ],
+        "val_episodes": [
+          13,
+          26
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.08175084786489606,
+        "grasp_pose_right_arm_mae_deg": 4.6839785542746215,
+        "grasp_chunk_right_arm_mae_rad": 0.10988225135952234,
+        "grasp_right_gripper_mae": 0.1230971128679812
+      },
+      "Cat2_空框反面": {
+        "range": [
+          27,
+          48
+        ],
+        "val_episodes": [
+          37,
+          48
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.10173958213999867,
+        "grasp_pose_right_arm_mae_deg": 5.829248666046492,
+        "grasp_chunk_right_arm_mae_rad": 0.13450802024453878,
+        "grasp_right_gripper_mae": 0.12855111807584763
+      },
+      "Cat3_有件反面": {
+        "range": [
+          49,
+          67
+        ],
+        "val_episodes": [
+          58,
+          67
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.10331950662657619,
+        "grasp_pose_right_arm_mae_deg": 5.919771671076757,
+        "grasp_chunk_right_arm_mae_rad": 0.13178603909909725,
+        "grasp_right_gripper_mae": 0.11599725857377052
+      },
+      "Cat4_有件正面": {
+        "range": [
+          68,
+          83
+        ],
+        "val_episodes": [
+          75,
+          83
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.07187209464609623,
+        "grasp_pose_right_arm_mae_deg": 4.1179676879861145,
+        "grasp_chunk_right_arm_mae_rad": 0.09959998819977045,
+        "grasp_right_gripper_mae": 0.12563141901046038
+      }
+    },
+    "overall_mean": {
+      "grasp_pose_right_arm_mae_rad": 0.08967050781939179,
+      "grasp_pose_right_arm_mae_deg": 5.137741644845996,
+      "grasp_chunk_right_arm_mae_rad": 0.11894407472573221,
+      "grasp_right_gripper_mae": 0.12331922713201493
+    },
+    "per_episode": {
+      "13": {
+        "t_grasp_20hz": 32,
+        "grasp_pose_right_arm_mae_rad": 0.07370875310152769,
+        "grasp_chunk_right_arm_mae_rad": 0.09699742123484612,
+        "grasp_right_gripper_mae": 0.0943740289658308
+      },
+      "26": {
+        "t_grasp_20hz": 38,
+        "grasp_pose_right_arm_mae_rad": 0.08979294262826443,
+        "grasp_chunk_right_arm_mae_rad": 0.12276708148419857,
+        "grasp_right_gripper_mae": 0.1518201967701316
+      },
+      "37": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.0829266170039773,
+        "grasp_chunk_right_arm_mae_rad": 0.12043275311589241,
+        "grasp_right_gripper_mae": 0.10091191157698631
+      },
+      "48": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.12055254727602005,
+        "grasp_chunk_right_arm_mae_rad": 0.14858328737318516,
+        "grasp_right_gripper_mae": 0.15619032457470894
+      },
+      "58": {
+        "t_grasp_20hz": 36,
+        "grasp_pose_right_arm_mae_rad": 0.10139989014714956,
+        "grasp_chunk_right_arm_mae_rad": 0.14705136977136135,
+        "grasp_right_gripper_mae": 0.12943006679415703
+      },
+      "67": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.10523912310600281,
+        "grasp_chunk_right_arm_mae_rad": 0.11652070842683315,
+        "grasp_right_gripper_mae": 0.10256445035338402
+      },
+      "75": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.06588485464453697,
+        "grasp_chunk_right_arm_mae_rad": 0.10457673110067844,
+        "grasp_right_gripper_mae": 0.14302805438637733
+      },
+      "83": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.07785933464765549,
+        "grasp_chunk_right_arm_mae_rad": 0.09462324529886246,
+        "grasp_right_gripper_mae": 0.10823478363454342
+      }
+    },
+    "elapsed_sec": 13.96
+  },
+  "7_7608": {
+    "categories": {
+      "Cat1_空框正面": {
+        "range": [
+          0,
+          26
+        ],
+        "val_episodes": [
+          13,
+          26
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.08009442733600736,
+        "grasp_pose_right_arm_mae_deg": 4.589072648870471,
+        "grasp_chunk_right_arm_mae_rad": 0.1064453823491931,
+        "grasp_right_gripper_mae": 0.1321789831854403
+      },
+      "Cat2_空框反面": {
+        "range": [
+          27,
+          48
+        ],
+        "val_episodes": [
+          37,
+          48
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.09368396690115333,
+        "grasp_pose_right_arm_mae_deg": 5.367695911479383,
+        "grasp_chunk_right_arm_mae_rad": 0.13138963468372822,
+        "grasp_right_gripper_mae": 0.13784059043973684
+      },
+      "Cat3_有件反面": {
+        "range": [
+          49,
+          67
+        ],
+        "val_episodes": [
+          58,
+          67
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.10598529921844602,
+        "grasp_pose_right_arm_mae_deg": 6.072510335648139,
+        "grasp_chunk_right_arm_mae_rad": 0.13234116975218058,
+        "grasp_right_gripper_mae": 0.12372550228610635
+      },
+      "Cat4_有件正面": {
+        "range": [
+          68,
+          83
+        ],
+        "val_episodes": [
+          75,
+          83
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.0688616270199418,
+        "grasp_pose_right_arm_mae_deg": 3.945480598646698,
+        "grasp_chunk_right_arm_mae_rad": 0.09418215230107307,
+        "grasp_right_gripper_mae": 0.13528307247906923
+      }
+    },
+    "overall_mean": {
+      "grasp_pose_right_arm_mae_rad": 0.08715633011888713,
+      "grasp_pose_right_arm_mae_deg": 4.993689873661173,
+      "grasp_chunk_right_arm_mae_rad": 0.11608958477154374,
+      "grasp_right_gripper_mae": 0.13225703709758818
+    },
+    "per_episode": {
+      "13": {
+        "t_grasp_20hz": 32,
+        "grasp_pose_right_arm_mae_rad": 0.07201561518013477,
+        "grasp_chunk_right_arm_mae_rad": 0.09305108897387981,
+        "grasp_right_gripper_mae": 0.09998089540749788
+      },
+      "26": {
+        "t_grasp_20hz": 38,
+        "grasp_pose_right_arm_mae_rad": 0.08817323949187994,
+        "grasp_chunk_right_arm_mae_rad": 0.11983967572450638,
+        "grasp_right_gripper_mae": 0.16437707096338272
+      },
+      "37": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.07918961253017187,
+        "grasp_chunk_right_arm_mae_rad": 0.11974366381764412,
+        "grasp_right_gripper_mae": 0.11373149789869785
+      },
+      "48": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.10817832127213478,
+        "grasp_chunk_right_arm_mae_rad": 0.14303560554981232,
+        "grasp_right_gripper_mae": 0.16194968298077583
+      },
+      "58": {
+        "t_grasp_20hz": 36,
+        "grasp_pose_right_arm_mae_rad": 0.10245236661285162,
+        "grasp_chunk_right_arm_mae_rad": 0.14902588166296482,
+        "grasp_right_gripper_mae": 0.13800528272986412
+      },
+      "67": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.10951823182404041,
+        "grasp_chunk_right_arm_mae_rad": 0.11565645784139633,
+        "grasp_right_gripper_mae": 0.10944572184234858
+      },
+      "75": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.06368383020162582,
+        "grasp_chunk_right_arm_mae_rad": 0.0990659762173891,
+        "grasp_right_gripper_mae": 0.1530970260500908
+      },
+      "83": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.07403942383825779,
+        "grasp_chunk_right_arm_mae_rad": 0.08929832838475704,
+        "grasp_right_gripper_mae": 0.11746911890804768
+      }
+    },
+    "elapsed_sec": 14.38
+  },
+  "8_8559": {
+    "categories": {
+      "Cat1_空框正面": {
+        "range": [
+          0,
+          26
+        ],
+        "val_episodes": [
+          13,
+          26
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.07495135022327304,
+        "grasp_pose_right_arm_mae_deg": 4.294396036600466,
+        "grasp_chunk_right_arm_mae_rad": 0.1014179214835167,
+        "grasp_right_gripper_mae": 0.11692965310066938
+      },
+      "Cat2_空框反面": {
+        "range": [
+          27,
+          48
+        ],
+        "val_episodes": [
+          37,
+          48
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.08917127596214414,
+        "grasp_pose_right_arm_mae_deg": 5.109137766427228,
+        "grasp_chunk_right_arm_mae_rad": 0.12602770421653986,
+        "grasp_right_gripper_mae": 0.12220716010779142
+      },
+      "Cat3_有件反面": {
+        "range": [
+          49,
+          67
+        ],
+        "val_episodes": [
+          58,
+          67
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.09292124025523663,
+        "grasp_pose_right_arm_mae_deg": 5.323994893746187,
+        "grasp_chunk_right_arm_mae_rad": 0.12176122050732374,
+        "grasp_right_gripper_mae": 0.104149229824543
+      },
+      "Cat4_有件正面": {
+        "range": [
+          68,
+          83
+        ],
+        "val_episodes": [
+          75,
+          83
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.06467944383621216,
+        "grasp_pose_right_arm_mae_deg": 3.705859153068403,
+        "grasp_chunk_right_arm_mae_rad": 0.09075874928385019,
+        "grasp_right_gripper_mae": 0.12056436110287905
+      }
+    },
+    "overall_mean": {
+      "grasp_pose_right_arm_mae_rad": 0.08043082756921649,
+      "grasp_pose_right_arm_mae_deg": 4.608346962460571,
+      "grasp_chunk_right_arm_mae_rad": 0.10999139887280762,
+      "grasp_right_gripper_mae": 0.11596260103397071
+    },
+    "per_episode": {
+      "13": {
+        "t_grasp_20hz": 32,
+        "grasp_pose_right_arm_mae_rad": 0.06931800860911608,
+        "grasp_chunk_right_arm_mae_rad": 0.089102478697896,
+        "grasp_right_gripper_mae": 0.08635159954428673
+      },
+      "26": {
+        "t_grasp_20hz": 38,
+        "grasp_pose_right_arm_mae_rad": 0.08058469183743,
+        "grasp_chunk_right_arm_mae_rad": 0.11373336426913738,
+        "grasp_right_gripper_mae": 0.14750770665705204
+      },
+      "37": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.0706171179190278,
+        "grasp_chunk_right_arm_mae_rad": 0.11092668399214745,
+        "grasp_right_gripper_mae": 0.09853935241699219
+      },
+      "48": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.10772543400526047,
+        "grasp_chunk_right_arm_mae_rad": 0.14112872444093227,
+        "grasp_right_gripper_mae": 0.14587496779859066
+      },
+      "58": {
+        "t_grasp_20hz": 36,
+        "grasp_pose_right_arm_mae_rad": 0.08959882613271475,
+        "grasp_chunk_right_arm_mae_rad": 0.1297893300652504,
+        "grasp_right_gripper_mae": 0.11428689397871494
+      },
+      "67": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.0962436543777585,
+        "grasp_chunk_right_arm_mae_rad": 0.11373311094939709,
+        "grasp_right_gripper_mae": 0.09401156567037106
+      },
+      "75": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.0596973430365324,
+        "grasp_chunk_right_arm_mae_rad": 0.09502711519598961,
+        "grasp_right_gripper_mae": 0.138084152713418
+      },
+      "83": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.06966154463589191,
+        "grasp_chunk_right_arm_mae_rad": 0.08649038337171078,
+        "grasp_right_gripper_mae": 0.10304456949234009
+      }
+    },
+    "elapsed_sec": 14.75
+  },
+  "9_9510": {
+    "categories": {
+      "Cat1_空框正面": {
+        "range": [
+          0,
+          26
+        ],
+        "val_episodes": [
+          13,
+          26
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.07743646251037717,
+        "grasp_pose_right_arm_mae_deg": 4.436782482267636,
+        "grasp_chunk_right_arm_mae_rad": 0.1056003337725997,
+        "grasp_right_gripper_mae": 0.11731909913942218
+      },
+      "Cat2_空框反面": {
+        "range": [
+          27,
+          48
+        ],
+        "val_episodes": [
+          37,
+          48
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.09195358259603381,
+        "grasp_pose_right_arm_mae_deg": 5.268552193860358,
+        "grasp_chunk_right_arm_mae_rad": 0.12504492700099945,
+        "grasp_right_gripper_mae": 0.12245478201657534
+      },
+      "Cat3_有件反面": {
+        "range": [
+          49,
+          67
+        ],
+        "val_episodes": [
+          58,
+          67
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.09907478373497725,
+        "grasp_pose_right_arm_mae_deg": 5.676566964185571,
+        "grasp_chunk_right_arm_mae_rad": 0.12826456408947706,
+        "grasp_right_gripper_mae": 0.11012611910700798
+      },
+      "Cat4_有件正面": {
+        "range": [
+          68,
+          83
+        ],
+        "val_episodes": [
+          75,
+          83
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.06681075738742948,
+        "grasp_pose_right_arm_mae_deg": 3.8279744243721954,
+        "grasp_chunk_right_arm_mae_rad": 0.09378940798342228,
+        "grasp_right_gripper_mae": 0.11923026153817773
+      }
+    },
+    "overall_mean": {
+      "grasp_pose_right_arm_mae_rad": 0.08381889655720443,
+      "grasp_pose_right_arm_mae_deg": 4.80246901617144,
+      "grasp_chunk_right_arm_mae_rad": 0.11317480821162462,
+      "grasp_right_gripper_mae": 0.1172825654502958
+    },
+    "per_episode": {
+      "13": {
+        "t_grasp_20hz": 32,
+        "grasp_pose_right_arm_mae_rad": 0.07192222122102976,
+        "grasp_chunk_right_arm_mae_rad": 0.0923708900809288,
+        "grasp_right_gripper_mae": 0.08747538831084967
+      },
+      "26": {
+        "t_grasp_20hz": 38,
+        "grasp_pose_right_arm_mae_rad": 0.08295070379972458,
+        "grasp_chunk_right_arm_mae_rad": 0.11882977746427059,
+        "grasp_right_gripper_mae": 0.1471628099679947
+      },
+      "37": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.07102183345705271,
+        "grasp_chunk_right_arm_mae_rad": 0.11047564819455147,
+        "grasp_right_gripper_mae": 0.09925763681530952
+      },
+      "48": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.11288533173501492,
+        "grasp_chunk_right_arm_mae_rad": 0.13961420580744743,
+        "grasp_right_gripper_mae": 0.14565192721784115
+      },
+      "58": {
+        "t_grasp_20hz": 36,
+        "grasp_pose_right_arm_mae_rad": 0.09315000846982002,
+        "grasp_chunk_right_arm_mae_rad": 0.14433862082660198,
+        "grasp_right_gripper_mae": 0.11810427997261286
+      },
+      "67": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.10499955900013447,
+        "grasp_chunk_right_arm_mae_rad": 0.11219050735235214,
+        "grasp_right_gripper_mae": 0.1021479582414031
+      },
+      "75": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.061847652308642864,
+        "grasp_chunk_right_arm_mae_rad": 0.09786438755691051,
+        "grasp_right_gripper_mae": 0.134340588003397
+      },
+      "83": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.07177386246621609,
+        "grasp_chunk_right_arm_mae_rad": 0.08971442840993404,
+        "grasp_right_gripper_mae": 0.10411993507295847
+      }
+    },
+    "elapsed_sec": 13.82
+  },
+  "10_10461": {
+    "categories": {
+      "Cat1_空框正面": {
+        "range": [
+          0,
+          26
+        ],
+        "val_episodes": [
+          13,
+          26
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.07451593549922109,
+        "grasp_pose_right_arm_mae_deg": 4.269448610574435,
+        "grasp_chunk_right_arm_mae_rad": 0.1028338223695755,
+        "grasp_right_gripper_mae": 0.11462522251531482
+      },
+      "Cat2_空框反面": {
+        "range": [
+          27,
+          48
+        ],
+        "val_episodes": [
+          37,
+          48
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.09012875473126769,
+        "grasp_pose_right_arm_mae_deg": 5.1639972588713885,
+        "grasp_chunk_right_arm_mae_rad": 0.12370451260358095,
+        "grasp_right_gripper_mae": 0.12207621708512306
+      },
+      "Cat3_有件反面": {
+        "range": [
+          49,
+          67
+        ],
+        "val_episodes": [
+          58,
+          67
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.09524440253153443,
+        "grasp_pose_right_arm_mae_deg": 5.457102287302057,
+        "grasp_chunk_right_arm_mae_rad": 0.12551982142031193,
+        "grasp_right_gripper_mae": 0.10683435015380383
+      },
+      "Cat4_有件正面": {
+        "range": [
+          68,
+          83
+        ],
+        "val_episodes": [
+          75,
+          83
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.0649014264345169,
+        "grasp_pose_right_arm_mae_deg": 3.7185778190766134,
+        "grasp_chunk_right_arm_mae_rad": 0.09096970036625862,
+        "grasp_right_gripper_mae": 0.11907221795991063
+      }
+    },
+    "overall_mean": {
+      "grasp_pose_right_arm_mae_rad": 0.08119762979913503,
+      "grasp_pose_right_arm_mae_deg": 4.6522814939561234,
+      "grasp_chunk_right_arm_mae_rad": 0.11075696418993175,
+      "grasp_right_gripper_mae": 0.11565200192853808
+    },
+    "per_episode": {
+      "13": {
+        "t_grasp_20hz": 32,
+        "grasp_pose_right_arm_mae_rad": 0.06869670934975147,
+        "grasp_chunk_right_arm_mae_rad": 0.09124075248837471,
+        "grasp_right_gripper_mae": 0.08396519254893064
+      },
+      "26": {
+        "t_grasp_20hz": 38,
+        "grasp_pose_right_arm_mae_rad": 0.0803351616486907,
+        "grasp_chunk_right_arm_mae_rad": 0.11442689225077629,
+        "grasp_right_gripper_mae": 0.145285252481699
+      },
+      "37": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.06873064208775759,
+        "grasp_chunk_right_arm_mae_rad": 0.11057514697313309,
+        "grasp_right_gripper_mae": 0.09797598607838154
+      },
+      "48": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.1115268673747778,
+        "grasp_chunk_right_arm_mae_rad": 0.13683387823402882,
+        "grasp_right_gripper_mae": 0.14617644809186459
+      },
+      "58": {
+        "t_grasp_20hz": 36,
+        "grasp_pose_right_arm_mae_rad": 0.09050862956792116,
+        "grasp_chunk_right_arm_mae_rad": 0.1390740219503641,
+        "grasp_right_gripper_mae": 0.1154731335118413
+      },
+      "67": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.0999801754951477,
+        "grasp_chunk_right_arm_mae_rad": 0.11196562089025974,
+        "grasp_right_gripper_mae": 0.09819556679576635
+      },
+      "75": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.059228076599538326,
+        "grasp_chunk_right_arm_mae_rad": 0.09459004364907742,
+        "grasp_right_gripper_mae": 0.134721290320158
+      },
+      "83": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.07057477626949549,
+        "grasp_chunk_right_arm_mae_rad": 0.08734935708343983,
+        "grasp_right_gripper_mae": 0.10342314559966326
+      }
+    },
+    "elapsed_sec": 14.33
+  },
+  "11_11412": {
+    "categories": {
+      "Cat1_空框正面": {
+        "range": [
+          0,
+          26
+        ],
+        "val_episodes": [
+          13,
+          26
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.07425179425626993,
+        "grasp_pose_right_arm_mae_deg": 4.254314432157995,
+        "grasp_chunk_right_arm_mae_rad": 0.10158938635140657,
+        "grasp_right_gripper_mae": 0.11196010932326317
+      },
+      "Cat2_空框反面": {
+        "range": [
+          27,
+          48
+        ],
+        "val_episodes": [
+          37,
+          48
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.08749838871881366,
+        "grasp_pose_right_arm_mae_deg": 5.013288387783117,
+        "grasp_chunk_right_arm_mae_rad": 0.12098504789173603,
+        "grasp_right_gripper_mae": 0.11668556509539485
+      },
+      "Cat3_有件反面": {
+        "range": [
+          49,
+          67
+        ],
+        "val_episodes": [
+          58,
+          67
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.09235353022813797,
+        "grasp_pose_right_arm_mae_deg": 5.291467505206176,
+        "grasp_chunk_right_arm_mae_rad": 0.12118227779865265,
+        "grasp_right_gripper_mae": 0.09994551818817854
+      },
+      "Cat4_有件正面": {
+        "range": [
+          68,
+          83
+        ],
+        "val_episodes": [
+          75,
+          83
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.06440960895270109,
+        "grasp_pose_right_arm_mae_deg": 3.690398753077815,
+        "grasp_chunk_right_arm_mae_rad": 0.09005727898329496,
+        "grasp_right_gripper_mae": 0.11331703374162316
+      }
+    },
+    "overall_mean": {
+      "grasp_pose_right_arm_mae_rad": 0.07962833053898066,
+      "grasp_pose_right_arm_mae_deg": 4.562367269556276,
+      "grasp_chunk_right_arm_mae_rad": 0.10845349775627255,
+      "grasp_right_gripper_mae": 0.11047705658711493
+    },
+    "per_episode": {
+      "13": {
+        "t_grasp_20hz": 32,
+        "grasp_pose_right_arm_mae_rad": 0.0707117160782218,
+        "grasp_chunk_right_arm_mae_rad": 0.08997363410890102,
+        "grasp_right_gripper_mae": 0.08165446110069752
+      },
+      "26": {
+        "t_grasp_20hz": 38,
+        "grasp_pose_right_arm_mae_rad": 0.07779187243431807,
+        "grasp_chunk_right_arm_mae_rad": 0.11320513859391212,
+        "grasp_right_gripper_mae": 0.14226575754582882
+      },
+      "37": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.066301254555583,
+        "grasp_chunk_right_arm_mae_rad": 0.10796323977410793,
+        "grasp_right_gripper_mae": 0.09356271103024483
+      },
+      "48": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.10869552288204432,
+        "grasp_chunk_right_arm_mae_rad": 0.13400685600936413,
+        "grasp_right_gripper_mae": 0.13980841916054487
+      },
+      "58": {
+        "t_grasp_20hz": 36,
+        "grasp_pose_right_arm_mae_rad": 0.08664546255022287,
+        "grasp_chunk_right_arm_mae_rad": 0.1317728292196989,
+        "grasp_right_gripper_mae": 0.10592752881348133
+      },
+      "67": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.09806159790605307,
+        "grasp_chunk_right_arm_mae_rad": 0.11059172637760639,
+        "grasp_right_gripper_mae": 0.09396350756287575
+      },
+      "75": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.05844432860612869,
+        "grasp_chunk_right_arm_mae_rad": 0.0934008602052927,
+        "grasp_right_gripper_mae": 0.12864621728658676
+      },
+      "83": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.07037488929927349,
+        "grasp_chunk_right_arm_mae_rad": 0.08671369776129723,
+        "grasp_right_gripper_mae": 0.09798785019665956
+      }
+    },
+    "elapsed_sec": 13.8
+  },
+  "12_12363": {
+    "categories": {
+      "Cat1_空框正面": {
+        "range": [
+          0,
+          26
+        ],
+        "val_episodes": [
+          13,
+          26
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.07389546558260918,
+        "grasp_pose_right_arm_mae_deg": 4.233898303037739,
+        "grasp_chunk_right_arm_mae_rad": 0.10277081187814474,
+        "grasp_right_gripper_mae": 0.10835478082299232
+      },
+      "Cat2_空框反面": {
+        "range": [
+          27,
+          48
+        ],
+        "val_episodes": [
+          37,
+          48
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.08763868175446987,
+        "grasp_pose_right_arm_mae_deg": 5.021326586621297,
+        "grasp_chunk_right_arm_mae_rad": 0.12137004360556602,
+        "grasp_right_gripper_mae": 0.1141432048752904
+      },
+      "Cat3_有件反面": {
+        "range": [
+          49,
+          67
+        ],
+        "val_episodes": [
+          58,
+          67
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.09152099303901196,
+        "grasp_pose_right_arm_mae_deg": 5.2437666379815715,
+        "grasp_chunk_right_arm_mae_rad": 0.12154470384120941,
+        "grasp_right_gripper_mae": 0.0970584312453866
+      },
+      "Cat4_有件正面": {
+        "range": [
+          68,
+          83
+        ],
+        "val_episodes": [
+          75,
+          83
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.06473369710147381,
+        "grasp_pose_right_arm_mae_deg": 3.7089676361926998,
+        "grasp_chunk_right_arm_mae_rad": 0.08993616327643394,
+        "grasp_right_gripper_mae": 0.1104679899290204
+      }
+    },
+    "overall_mean": {
+      "grasp_pose_right_arm_mae_rad": 0.0794472093693912,
+      "grasp_pose_right_arm_mae_deg": 4.551989790958326,
+      "grasp_chunk_right_arm_mae_rad": 0.10890543065033853,
+      "grasp_right_gripper_mae": 0.10750610171817243
+    },
+    "per_episode": {
+      "13": {
+        "t_grasp_20hz": 32,
+        "grasp_pose_right_arm_mae_rad": 0.06963408086448908,
+        "grasp_chunk_right_arm_mae_rad": 0.09140603989362717,
+        "grasp_right_gripper_mae": 0.07743947580456734
+      },
+      "26": {
+        "t_grasp_20hz": 38,
+        "grasp_pose_right_arm_mae_rad": 0.07815685030072927,
+        "grasp_chunk_right_arm_mae_rad": 0.11413558386266232,
+        "grasp_right_gripper_mae": 0.1392700858414173
+      },
+      "37": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.06447934359312057,
+        "grasp_chunk_right_arm_mae_rad": 0.10696832463145256,
+        "grasp_right_gripper_mae": 0.09103767480701208
+      },
+      "48": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.11079801991581917,
+        "grasp_chunk_right_arm_mae_rad": 0.1357717625796795,
+        "grasp_right_gripper_mae": 0.1372487349435687
+      },
+      "58": {
+        "t_grasp_20hz": 36,
+        "grasp_pose_right_arm_mae_rad": 0.08584257960319519,
+        "grasp_chunk_right_arm_mae_rad": 0.13242115639150143,
+        "grasp_right_gripper_mae": 0.10302827879786491
+      },
+      "67": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.09719940647482872,
+        "grasp_chunk_right_arm_mae_rad": 0.1106682512909174,
+        "grasp_right_gripper_mae": 0.09108858369290829
+      },
+      "75": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.05865837074816227,
+        "grasp_chunk_right_arm_mae_rad": 0.09356582909822464,
+        "grasp_right_gripper_mae": 0.12598233669996262
+      },
+      "83": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.07080902345478535,
+        "grasp_chunk_right_arm_mae_rad": 0.08630649745464325,
+        "grasp_right_gripper_mae": 0.0949536431580782
+      }
+    },
+    "elapsed_sec": 14.2
+  },
+  "13_13314": {
+    "categories": {
+      "Cat1_空框正面": {
+        "range": [
+          0,
+          26
+        ],
+        "val_episodes": [
+          13,
+          26
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.07483647437766194,
+        "grasp_pose_right_arm_mae_deg": 4.287814135478953,
+        "grasp_chunk_right_arm_mae_rad": 0.10353252571076155,
+        "grasp_right_gripper_mae": 0.11013899277895689
+      },
+      "Cat2_空框反面": {
+        "range": [
+          27,
+          48
+        ],
+        "val_episodes": [
+          37,
+          48
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.08944868901744485,
+        "grasp_pose_right_arm_mae_deg": 5.125032363677788,
+        "grasp_chunk_right_arm_mae_rad": 0.12153941206634045,
+        "grasp_right_gripper_mae": 0.1144761648029089
+      },
+      "Cat3_有件反面": {
+        "range": [
+          49,
+          67
+        ],
+        "val_episodes": [
+          58,
+          67
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.09443987999111414,
+        "grasp_pose_right_arm_mae_deg": 5.4110065412128305,
+        "grasp_chunk_right_arm_mae_rad": 0.12328251916915178,
+        "grasp_right_gripper_mae": 0.09776127431541681
+      },
+      "Cat4_有件正面": {
+        "range": [
+          68,
+          83
+        ],
+        "val_episodes": [
+          75,
+          83
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.0657069911248982,
+        "grasp_pose_right_arm_mae_deg": 3.764733275960224,
+        "grasp_chunk_right_arm_mae_rad": 0.09075926803052425,
+        "grasp_right_gripper_mae": 0.11152215953916311
+      }
+    },
+    "overall_mean": {
+      "grasp_pose_right_arm_mae_rad": 0.08110800862777978,
+      "grasp_pose_right_arm_mae_deg": 4.647146579082449,
+      "grasp_chunk_right_arm_mae_rad": 0.10977843124419451,
+      "grasp_right_gripper_mae": 0.10847464785911143
+    },
+    "per_episode": {
+      "13": {
+        "t_grasp_20hz": 32,
+        "grasp_pose_right_arm_mae_rad": 0.07003650814294815,
+        "grasp_chunk_right_arm_mae_rad": 0.09075494669377804,
+        "grasp_right_gripper_mae": 0.07834977935999632
+      },
+      "26": {
+        "t_grasp_20hz": 38,
+        "grasp_pose_right_arm_mae_rad": 0.07963644061237574,
+        "grasp_chunk_right_arm_mae_rad": 0.11631010472774506,
+        "grasp_right_gripper_mae": 0.14192820619791746
+      },
+      "37": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.0675241518765688,
+        "grasp_chunk_right_arm_mae_rad": 0.10779050178825855,
+        "grasp_right_gripper_mae": 0.0917052160948515
+      },
+      "48": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.1113732261583209,
+        "grasp_chunk_right_arm_mae_rad": 0.13528832234442234,
+        "grasp_right_gripper_mae": 0.1372471135109663
+      },
+      "58": {
+        "t_grasp_20hz": 36,
+        "grasp_pose_right_arm_mae_rad": 0.08864258043467999,
+        "grasp_chunk_right_arm_mae_rad": 0.13490684516727924,
+        "grasp_right_gripper_mae": 0.1025369931012392
+      },
+      "67": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.1002371795475483,
+        "grasp_chunk_right_arm_mae_rad": 0.11165819317102432,
+        "grasp_right_gripper_mae": 0.09298555552959442
+      },
+      "75": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.059484939090907574,
+        "grasp_chunk_right_arm_mae_rad": 0.09508946537971497,
+        "grasp_right_gripper_mae": 0.12694323062896729
+      },
+      "83": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.07192904315888882,
+        "grasp_chunk_right_arm_mae_rad": 0.08642907068133354,
+        "grasp_right_gripper_mae": 0.09610108844935894
+      }
+    },
+    "elapsed_sec": 14.77
+  },
+  "14_14264": {
+    "categories": {
+      "Cat1_空框正面": {
+        "range": [
+          0,
+          26
+        ],
+        "val_episodes": [
+          13,
+          26
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.0743336882442236,
+        "grasp_pose_right_arm_mae_deg": 4.259006612035234,
+        "grasp_chunk_right_arm_mae_rad": 0.10300968587398529,
+        "grasp_right_gripper_mae": 0.10882906569167972
+      },
+      "Cat2_空框反面": {
+        "range": [
+          27,
+          48
+        ],
+        "val_episodes": [
+          37,
+          48
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.08763756835833192,
+        "grasp_pose_right_arm_mae_deg": 5.021262793721665,
+        "grasp_chunk_right_arm_mae_rad": 0.12050107959657907,
+        "grasp_right_gripper_mae": 0.11218273267149925
+      },
+      "Cat3_有件反面": {
+        "range": [
+          49,
+          67
+        ],
+        "val_episodes": [
+          58,
+          67
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.09197974344715476,
+        "grasp_pose_right_arm_mae_deg": 5.2700511002180574,
+        "grasp_chunk_right_arm_mae_rad": 0.12067210115492344,
+        "grasp_right_gripper_mae": 0.09565897937864065
+      },
+      "Cat4_有件正面": {
+        "range": [
+          68,
+          83
+        ],
+        "val_episodes": [
+          75,
+          83
+        ],
+        "grasp_pose_right_arm_mae_rad": 0.06483038375154138,
+        "grasp_pose_right_arm_mae_deg": 3.7145073731768297,
+        "grasp_chunk_right_arm_mae_rad": 0.08983276784420013,
+        "grasp_right_gripper_mae": 0.11091429041698575
+      }
+    },
+    "overall_mean": {
+      "grasp_pose_right_arm_mae_rad": 0.07969534595031291,
+      "grasp_pose_right_arm_mae_deg": 4.566206969787947,
+      "grasp_chunk_right_arm_mae_rad": 0.10850390861742198,
+      "grasp_right_gripper_mae": 0.10689626703970134
+    },
+    "per_episode": {
+      "13": {
+        "t_grasp_20hz": 32,
+        "grasp_pose_right_arm_mae_rad": 0.06942657101899385,
+        "grasp_chunk_right_arm_mae_rad": 0.09044617041945457,
+        "grasp_right_gripper_mae": 0.07681922148913145
+      },
+      "26": {
+        "t_grasp_20hz": 38,
+        "grasp_pose_right_arm_mae_rad": 0.07924080546945333,
+        "grasp_chunk_right_arm_mae_rad": 0.115573201328516,
+        "grasp_right_gripper_mae": 0.14083890989422798
+      },
+      "37": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.06445603258907795,
+        "grasp_chunk_right_arm_mae_rad": 0.10610828548669815,
+        "grasp_right_gripper_mae": 0.08947170525789261
+      },
+      "48": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.11081910412758589,
+        "grasp_chunk_right_arm_mae_rad": 0.13489387370646,
+        "grasp_right_gripper_mae": 0.1348937600851059
+      },
+      "58": {
+        "t_grasp_20hz": 36,
+        "grasp_pose_right_arm_mae_rad": 0.08643309213221073,
+        "grasp_chunk_right_arm_mae_rad": 0.13141488283872604,
+        "grasp_right_gripper_mae": 0.09996074065566063
+      },
+      "67": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.09752639476209879,
+        "grasp_chunk_right_arm_mae_rad": 0.10992931947112083,
+        "grasp_right_gripper_mae": 0.09135721810162067
+      },
+      "75": {
+        "t_grasp_20hz": 37,
+        "grasp_pose_right_arm_mae_rad": 0.05903943907469511,
+        "grasp_chunk_right_arm_mae_rad": 0.0935737881809473,
+        "grasp_right_gripper_mae": 0.12612284906208515
+      },
+      "83": {
+        "t_grasp_20hz": 35,
+        "grasp_pose_right_arm_mae_rad": 0.07062132842838764,
+        "grasp_chunk_right_arm_mae_rad": 0.08609174750745296,
+        "grasp_right_gripper_mae": 0.09570573177188635
+      }
+    },
+    "elapsed_sec": 14.59
+  }
+}

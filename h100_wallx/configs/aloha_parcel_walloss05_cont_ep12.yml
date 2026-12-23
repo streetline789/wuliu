@@ -1,0 +1,119 @@
+# ALOHA 14-DoF Dual-Arm Irregular Parcel Sorting & Barcode Orientation
+# Stage-2 Differentiated-LR Continuation Fine-Tuning (~11.8 total epochs: +10,000 steps from 3_3999)
+# Protects Qwen2.5-VL visual generalization (visual lr=3e-6, base VLM lr=1e-5) while sharpening
+# the MoT Flow Action Expert (lr=3.5e-5) for centimeter-level wrist-camera grasp servoing.
+
+model_type: qwen2_5
+
+task:
+  dof_config:
+    follow_left_arm_joint_pos_relative: 6
+    follow_left_gripper: 1
+    follow_right_arm_joint_pos_relative: 6
+    follow_right_gripper: 1
+    action_padding: 12
+  ar_dof_config:
+    follow_left_arm_joint_pos_relative: 6
+    follow_left_gripper: 1
+    follow_right_arm_joint_pos_relative: 6
+    follow_right_gripper: 1
+    action_padding: 12
+  agent_pos_config:
+    follow_left_arm_joint_pos: 6
+    follow_left_gripper: 1
+    follow_right_arm_joint_pos: 6
+    follow_right_gripper: 1
+    action_padding: 12
+  action_horizon: 32
+  action_horizon_flow: 32
+  use_state_string_representation: false
+
+model:
+  backbone: qwen2_5
+  config_path: /home/jodell/wallx-parcel-sorting/models/wall-oss-0.5/config.json
+  processor_path: /home/jodell/wallx-parcel-sorting/models/Qwen2.5-VL-3B-Instruct-processor
+  pretrained_path: null
+  attn_deterministic: true
+  use_ema: false
+  flow_loss_weight: 1.0
+  ar_loss_weight: 0.01
+
+hyperparams:
+  num_epoch: 20
+  batch_size_per_gpu: 4
+  gradient_accumulation_steps: 4
+  seed: 42
+  optimizer:
+    optimizer_type: adamw
+    train_action_expert_only: false
+    learning_rate: 1.0e-05
+    lr_groups:
+      - name: vision_encoder
+        lr: 3.0e-06
+        include: ["visual"]
+      - name: action_expert
+        lr: 3.5e-05
+        include:
+          - "action_preprocessor"
+          - "moe.experts.1"
+          - "qkv_proj_experts.1"
+          - "o_proj_experts.1"
+          - "input_layernorms.1"
+          - "post_attention_layernorms.1"
+          - "model.norms.1"
+    max_grad_norm: 1.0
+    enable_grad_clip: true
+    betas: [0.9, 0.95]
+    weight_decay: 1.0e-8
+    eps: 1.0e-8
+  scheduler:
+    scheduler_type: cosine
+    num_warmup_steps: 200
+    num_training_steps: 10000
+    min_lr: 2.0e-06
+
+distributed:
+  use_fsdp: true
+  use_mixed_precision: true
+  bf16: true
+  use_gradient_checkpointing: true
+  use_selective_recompute: true
+
+data:
+  dataset_type: lerobot
+  lerobot_config:
+    repo_id: /home/jodell/wallx-parcel-sorting/data/aloha_parcel_lerobot_v3
+    root: null
+  key_mappings:
+    camera:
+      observation.images.faceImg: face_view
+      observation.images.leftImg: left_wrist_view
+      observation.images.rightImg: right_wrist_view
+    state: observation.state
+    action: action
+  norm_stats_path: /home/jodell/wallx-parcel-sorting/data/aloha_parcel_norm_stats.json
+  train_test_split: 0.95
+  num_workers: 2
+  max_length: 1024
+  resolution:
+    face_view: 448
+    left_wrist_view: 448
+    right_wrist_view: 448
+
+logging:
+  log_name: aloha_parcel_walloss05_cont_ep12
+  log_project: jodell_parcel_sorting
+  log_entity: ""
+  use_wandb: false
+  log_interval: 10
+  save_interval: 2000
+  val_interval: 1187
+  epoch_save_interval: 2
+
+checkpoint:
+  save_path: /home/jodell/wallx-parcel-sorting/checkpoints/aloha_parcel_walloss05_cont_ep12
+  resume_from: /home/jodell/wallx-parcel-sorting/checkpoints/aloha_parcel_walloss05_fullft_v1/3_3999/model.safetensors
+
+debug:
+  profile: false
+  nvtx: false

@@ -1,0 +1,11 @@
+episode_file,ckpt_tag,category_id,category_name,outcome_code,failure_stage,success,aborted_by_user,num_takeovers,num_intervention_frames,num_steps_20hz,duration_sec,recorded_at
+dagger_0000_cat3_int1_s.hdf5,12_12363,3,Cat3_有件反面,s,success,1,0,1,122,380,20.30,2026-12-23T08:45:40+00:00
+dagger_0001_cat3_int1_s.hdf5,12_12363,3,Cat3_有件反面,s,success,1,0,1,155,373,19.95,2026-12-23T08:49:29+00:00
+dagger_0002_cat3_int1_s.hdf5,12_12363,3,Cat3_有件反面,s,success,1,0,1,153,476,25.15,2026-12-23T08:52:29+00:00
+dagger_0003_cat3_int1_s.hdf5,12_12363,3,Cat3_有件反面,s,success,1,0,1,82,260,14.21,2026-12-23T08:55:11+00:00
+dagger_0004_cat3_int1_s.hdf5,12_12363,3,Cat3_有件反面,s,success,1,0,1,129,255,13.89,2026-12-23T08:56:18+00:00
+dagger_0005_cat3_int1_s.hdf5,12_12363,3,Cat3_有件反面,s,success,1,0,1,97,391,20.68,2026-12-23T08:58:27+00:00
+dagger_0006_cat3_int1_s.hdf5,12_12363,3,Cat3_有件反面,s,success,1,0,1,107,326,17.56,2026-12-23T08:59:26+00:00
+dagger_0007_cat3_int1_s.hdf5,12_12363,3,Cat3_有件反面,s,success,1,0,1,134,471,24.92,2026-12-23T09:00:11+00:00
+dagger_0008_cat3_int1_s.hdf5,12_12363,3,Cat3_有件反面,s,success,1,0,1,154,356,19.03,2026-12-23T09:04:17+00:00
+dagger_0009_cat3_int1_s.hdf5,12_12363,3,Cat3_有件反面,s,success,1,0,1,77,274,15.37,2026-12-23T09:05:11+00:00

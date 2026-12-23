@@ -32,31 +32,43 @@ def build_aloha_rtc_soft_mask(
     delay: int,
     exec_horizon: int,
     *,
+    trans_steps: int = 3,
+    valid_len: int | None = None,
     arm_cols: Sequence[int] = ALOHA_ARM_COLS,
-    decay: str = "exp",
+    decay: str = "cosine",
 ) -> np.ndarray:
     """Build (horizon, action_dim) soft-mask W in [0, 1].
 
     - k in [0, delay): W = 1.0 (frozen in-flight prefix committed before new chunk arrives)
-    - k in [delay, horizon - exec_horizon): smooth exponential decay from 1 -> 0
-    - k in [horizon - exec_horizon, horizon): W = 0.0 (free future horizon)
+    - k in [delay, delay + trans_steps): smooth cosine taper 1 -> 0 (default 3 steps = 150ms,
+      avoiding over-pinning 14..22 future steps to stale open-loop tails)
+    - k >= valid_len: W = 0.0 (never pin constant-padded tail beyond previous chunk end)
     - Gripper cols (6, 13) and padding cols (14..25): W = 0.0 so grasp/release reacts immediately.
     """
-    overlap = max(0, int(horizon) - int(exec_horizon))
-    delay = max(0, min(int(delay), overlap))
+    max_overlap = max(0, min(int(horizon) - 4, int(horizon) - min(int(exec_horizon), int(horizon) // 2)))
+    delay = max(0, min(int(delay), int(horizon) - 4))
+    overlap = min(int(horizon) - 2, max(delay, min(delay + max(0, int(trans_steps)), max(delay + int(trans_steps), max_overlap))))
+    overlap = min(overlap, delay + max(0, int(trans_steps)))
+    if valid_len is not None:
+        overlap = min(overlap, max(0, int(valid_len)))
+        delay = min(delay, overlap)
+
     w_time = np.zeros((horizon,), dtype=np.float32)
     if delay > 0:
         w_time[:delay] = 1.0
     trans_len = overlap - delay
     if trans_len > 0:
         for k in range(delay, overlap):
-            c = (overlap - k) / float(trans_len)
+            c = (overlap - k) / float(trans_len + 1)
             if decay == "exp":
                 w_time[k] = c * (math.exp(c) - 1.0) / (math.e - 1.0)
             elif decay == "linear":
                 w_time[k] = c
             else:
                 w_time[k] = 0.5 * (1.0 - math.cos(math.pi * c))
+    if valid_len is not None and 0 <= int(valid_len) < horizon:
+        w_time[int(valid_len) :] = 0.0
+
     mask = np.zeros((horizon, action_dim), dtype=np.float32)
     for col in arm_cols:
         if 0 <= col < action_dim:
@@ -93,7 +105,10 @@ def compute_rtc_guided_velocity(
     """
     rem_t = max(1.0 - float(t_val), float(dt_val), 1e-4)
     x1_hat = x_t + (1.0 - float(t_val)) * v_t
-    ot_correction = ((target_prev - x1_hat) / rem_t) * w_mask
+    # Exact Conditional OT velocity on W=1 (keeps x_t = (1-t)*x_0 + t*y in-distribution);
+    # quadratic W^2 on the short 3-step transition prevents over-pinning across 10 Euler steps.
+    w_eff = w_mask * w_mask
+    ot_correction = ((target_prev - x1_hat) / rem_t) * w_eff
     v_out = v_t + ot_correction * dof_mask
     if vjp_grad is not None and c_t > 0.0:
         v_out = v_out + (c_t * vjp_grad * (1.0 - w_mask)) * dof_mask
@@ -111,6 +126,8 @@ def execute_flow_action_rtc(qwen_model, ctx: Dict[str, Any], rtc_cfg: Dict[str, 
     action_dim = int(ctx["action_dim"])
     delay = int(rtc_cfg.get("delay", 5))
     exec_horizon = int(rtc_cfg.get("exec_horizon", 16))
+    trans_steps = int(rtc_cfg.get("trans_steps", 3))
+    valid_len = rtc_cfg.get("valid_len", None)
     beta = float(rtc_cfg.get("beta", 3.0))
     use_vjp = str(rtc_cfg.get("mode", "vjp")).lower() != "fast"
 
@@ -119,6 +136,8 @@ def execute_flow_action_rtc(qwen_model, ctx: Dict[str, Any], rtc_cfg: Dict[str, 
         action_dim=action_dim,
         delay=delay,
         exec_horizon=exec_horizon,
+        trans_steps=trans_steps,
+        valid_len=int(valid_len) if valid_len is not None else None,
     )
     if float(w_np.max()) <= 0.0:
         return qwen_model._generate_flow_action_vanilla(ctx)
